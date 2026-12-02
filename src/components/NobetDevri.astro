@@ -1,0 +1,354 @@
+---
+/**
+ * Nöbet devri (11. hafta). Bağımlılık yok; her şey ziyaretçinin tarayıcısında çalışır.
+ *
+ * Üç devir:
+ *  1) Kulaktan kulağa — her saat bir öncekinin özetini devralır; eski bilgi her devirde
+ *     bir oranla çarpılır (yinelemeli ağ ve kaybolan gradyan sezgisi).
+ *  2) Nöbet defteri — üç satırlık defter; öğrenci her olayda yaz / geç / sil kararı verir,
+ *     sabah üç soruyla sınanır (LSTM kapıları).
+ *  3) Vizit — bir kelimeye dokunulur, hangi kelimelere baktığı görülür (dikkat).
+ *
+ * Olaylar ve cümleler kurgusaldır. Dikkat ağırlıkları öğretim amacıyla elle verilmiştir;
+ * eğitilmiş bir modelden alınmamıştır. MDX içinde: <NobetDevri />
+ */
+---
+<section class="nd not-prose my-10 overflow-hidden rounded-2xl border border-line bg-white shadow-soft" data-nd aria-label="Nöbet devri">
+  <div class="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-paper px-4 py-3 sm:px-5">
+    <div>
+      <div class="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-brand">Nöbet devri · cihazınızda çalışır</div>
+      <div class="mt-0.5 font-display text-lg font-semibold leading-snug text-ink">Bir hastanın gecesi, üç ayrı devir</div>
+    </div>
+    <div class="nd-tabs flex rounded-lg border border-line-2 bg-white p-0.5 text-sm font-semibold" role="tablist" aria-label="Devir seçimi">
+      <button type="button" role="tab" data-tab="kulak" aria-selected="true">Kulaktan kulağa</button>
+      <button type="button" role="tab" data-tab="defter" aria-selected="false">Defter</button>
+      <button type="button" role="tab" data-tab="vizit" aria-selected="false">Vizit</button>
+    </div>
+  </div>
+
+  <!-- 1) KULAKTAN KULAĞA -->
+  <div data-panel="kulak" class="p-4 sm:p-5">
+    <div class="text-sm leading-relaxed text-ink-2">
+      Saat 20.00'de hasta yatıyor ve ilk söylediği şey penisilin alerjisi. Gece boyunca her saat başı, o saate kadar
+      olanlar tek bir özet olarak bir sonrakine devrediliyor. Sürgü, her devirde eski bilginin ne kadarının hayatta
+      kaldığını belirliyor.
+    </div>
+    <label class="mt-4 block text-sm font-semibold text-ink">
+      Her devirde eskinin kalan kısmı: <span class="font-mono text-brand" data-kulak-oran></span>
+      <input type="range" min="0.5" max="1.1" step="0.05" value="0.7" data-kulak-surgu aria-label="Her devirde kalan oran" />
+    </label>
+    <div class="mt-3 space-y-1.5" data-kulak-cubuklar></div>
+    <div class="mt-3 flex flex-wrap items-center gap-2">
+      <button type="button" class="nd-btn-ghost" data-kulak-oynat>Geceyi oynat</button>
+      <span class="font-mono text-xs text-ink-3" data-kulak-saat></span>
+    </div>
+    <div class="mt-3 min-h-[4.5rem] rounded-xl border-l-4 border-brand bg-brand-soft/40 px-4 py-3 text-sm leading-relaxed text-ink" data-kulak-metin aria-live="polite"></div>
+  </div>
+
+  <!-- 2) NÖBET DEFTERİ -->
+  <div data-panel="defter" class="p-4 sm:p-5" hidden>
+    <div class="text-sm leading-relaxed text-ink-2">
+      Şimdi elinizde üç satırlık bir defter var. Gece boyunca on iki şey olacak. Her birinde karar sizin: Deftere
+      yazacak mısınız, geçecek misiniz? Defter dolunca yeni bir şey yazmak için bir satırı silmeniz gerekir. Sabah
+      üç soru soracağım.
+    </div>
+    <div class="mt-4 grid gap-4 sm:grid-cols-2">
+      <div>
+        <div class="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-ink-3" data-defter-sayac></div>
+        <div class="mt-1 min-h-[6.5rem] rounded-xl border border-line bg-paper px-4 py-3" data-defter-olay></div>
+        <div class="mt-2 grid grid-cols-2 gap-2">
+          <button type="button" class="nd-btn" data-defter-yaz>Deftere yaz</button>
+          <button type="button" class="nd-btn" data-defter-gec>Geç</button>
+        </div>
+      </div>
+      <div>
+        <div class="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-ink-3">Defter (3 satır)</div>
+        <div class="mt-1 space-y-1.5" data-defter-satirlar></div>
+      </div>
+    </div>
+    <div class="mt-3 min-h-[4.5rem] rounded-xl border-l-4 border-brand bg-brand-soft/40 px-4 py-3 text-sm leading-relaxed text-ink" data-defter-metin aria-live="polite"></div>
+    <div class="mt-3"><button type="button" class="nd-btn-ghost" data-defter-bastan>Geceyi baştan başlat</button></div>
+  </div>
+
+  <!-- 3) VİZİT -->
+  <div data-panel="vizit" class="p-4 sm:p-5" hidden>
+    <div class="text-sm leading-relaxed text-ink-2">
+      Sabah viziti. Artık kimse kimseye fısıldamıyor; bütün cümle masada ve her kelime, anlamını bulmak için
+      diğer kelimelere bakabiliyor. Bir kelimeye dokunun: Hangi kelimelere, ne kadar baktığını göreceksiniz.
+    </div>
+    <div class="mt-3 flex flex-wrap gap-2" data-vizit-cumleler></div>
+    <div class="mt-4 flex flex-wrap gap-1.5 rounded-xl border border-line bg-paper p-3" data-vizit-kelimeler></div>
+    <div class="mt-3 min-h-[5.5rem] rounded-xl border-l-4 border-brand bg-brand-soft/40 px-4 py-3 text-sm leading-relaxed text-ink" data-vizit-metin aria-live="polite"></div>
+  </div>
+
+  <div class="border-t border-line bg-paper px-4 py-2.5 font-mono text-[11px] leading-relaxed text-ink-3 sm:px-5">
+    Hasta ve olaylar kurgusaldır. Vizit sekmesindeki bakış oranları öğretim amacıyla elle verilmiştir; eğitilmiş bir modelden alınmamıştır.
+  </div>
+</section>
+
+<style is:global>
+  .nd button { font: inherit; cursor: pointer; }
+  .nd-tabs button { border-radius: 6px; padding: 6px 12px; color: var(--color-ink-2); background: transparent; border: 0; }
+  .nd-tabs button[aria-selected='true'] { background: var(--color-ink); color: var(--color-paper); }
+  .nd-chip { border: 1px solid var(--color-line-2); border-radius: 999px; padding: 7px 13px; font-weight: 600; font-size: 13px; background: transparent; color: var(--color-ink-2); }
+  .nd-chip[aria-pressed='true'] { background: var(--color-ink); border-color: var(--color-ink); color: var(--color-paper); }
+  .nd-btn { border: 1px solid var(--color-line-2); border-radius: 10px; padding: 11px 8px; font-weight: 600; font-size: 14px; background: transparent; color: var(--color-ink); }
+  .nd-btn:hover:not(:disabled) { border-color: var(--color-ink); }
+  .nd-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .nd-btn-ghost { border: 1px solid var(--color-line-2); border-radius: 10px; padding: 9px 14px; font-weight: 600; font-size: 13px; background: transparent; color: var(--color-ink); }
+  .nd-btn-ghost:hover { border-color: var(--color-ink); }
+  .nd input[type='range'] { display: block; width: 100%; margin-top: 6px; accent-color: var(--color-brand); }
+  .nd-cubuk { display: grid; grid-template-columns: 44px minmax(0, 1fr) 52px; align-items: center; gap: 8px; font-size: 12.5px; color: var(--color-ink-2); }
+  .nd-cubuk[data-gelecek] { opacity: 0.28; }
+  .nd-cubuk .saat { font-family: var(--font-mono); font-size: 11px; color: var(--color-ink-3); }
+  .nd-cubuk .yol { position: relative; height: 26px; border-radius: 7px; background: var(--color-paper-2); overflow: hidden; }
+  .nd-cubuk .dolgu { position: absolute; inset: 0 auto 0 0; background: var(--color-brand-soft); border-right: 2px solid var(--color-brand); transition: width 0.25s ease; }
+  .nd-cubuk[data-kritik] .dolgu { background: var(--color-accent-soft); border-right-color: var(--color-accent); }
+  .nd-cubuk .ad { position: relative; z-index: 1; display: block; padding: 0 9px; line-height: 26px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--color-ink); }
+  .nd-cubuk[data-kritik] .ad { font-weight: 700; }
+  .nd-cubuk .yuzde { font-family: var(--font-mono); font-size: 11.5px; text-align: right; color: var(--color-ink-2); }
+  .nd-satir { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; border: 1px dashed var(--color-line-2); border-radius: 10px; padding: 7px 10px; font-size: 13.5px; color: var(--color-ink-3); }
+  .nd-satir[data-dolu] { border-style: solid; border-color: var(--color-line-2); color: var(--color-ink); background: var(--color-paper); }
+  .nd-satir[data-sonuc='dogru'] { border-color: var(--color-accent); background: var(--color-accent-soft); }
+  .nd-satir button { flex: none; border: 1px solid var(--color-line-2); border-radius: 8px; padding: 3px 9px; font-size: 12px; font-weight: 600; background: transparent; color: var(--color-ink-2); }
+  .nd-satir button:hover { border-color: var(--color-ink); color: var(--color-ink); }
+  .nd-soru { margin-top: 8px; border: 1px solid var(--color-line); border-radius: 10px; padding: 8px 12px; }
+  .nd-soru[data-sonuc='dogru'] { border-color: var(--color-accent); background: var(--color-accent-soft); }
+  .nd-soru[data-sonuc='yanlis'] { border-color: #c2410c; }
+  .nd-kelime { border: 1px solid transparent; border-radius: 8px; padding: 6px 8px; font-size: 15px; font-weight: 500; color: var(--color-ink); background: transparent; }
+  .nd-kelime[data-secili] { border-color: var(--color-brand); box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-brand) 20%, transparent); font-weight: 700; }
+  .nd-kelime[data-noktalama] { padding-left: 2px; padding-right: 2px; cursor: default; color: var(--color-ink-3); }
+</style>
+
+<script>
+  const kok = document.querySelector('[data-nd]');
+  if (kok) {
+    const sec = (grup, secili) => grup.forEach((b) => b.setAttribute('aria-pressed', b === secili ? 'true' : 'false'));
+    const yuzde = (v) => '%' + (v >= 10 ? Math.round(v) : v.toFixed(v < 1 ? 2 : 1).replace('.', ','));
+
+    /* ---------- sekmeler ---------- */
+    const sekmeler = [...kok.querySelectorAll('[data-tab]')];
+    const paneller = [...kok.querySelectorAll('[data-panel]')];
+    sekmeler.forEach((s) =>
+      s.addEventListener('click', () => {
+        sekmeler.forEach((t) => t.setAttribute('aria-selected', t === s ? 'true' : 'false'));
+        paneller.forEach((p) => (p.hidden = p.dataset.panel !== s.dataset.tab));
+      })
+    );
+
+    /* ---------- gecenin olayları (üç sekmede ortak) ---------- */
+    const OLAYLAR = [
+      { saat: '20.00', ad: 'Penisilin alerjisi var', uzun: 'Hasta yatışta söylüyor: Çocukken penisilinden sonra nefesi daralmış, hastaneye kaldırılmış.', kritik: 'alerji' },
+      { saat: '21.00', ad: 'Akşam yemeğini yedi', uzun: 'Akşam yemeğinin tamamını yedi, iştahı yerinde.' },
+      { saat: '22.00', ad: 'Tansiyon 125/80', uzun: 'Tansiyon 125/80, nabız 82. Her şey olağan.' },
+      { saat: '23.00', ad: 'Sabah endoskopi, gece yarısından sonra aç', uzun: 'Gastroenteroloji aradı: Sabah 09.00\'da endoskopi yapılacak, gece yarısından sonra hiçbir şey yemeyecek ve içmeyecek.', kritik: 'aclik' },
+      { saat: '00.00', ad: 'Yakını ziyarete geldi', uzun: 'Kızı uğradı, yarım saat oturup gitti.' },
+      { saat: '01.00', ad: 'Ateş 38,4; parasetamol verildi', uzun: 'Ateş 38,4. Parasetamol verildi.' },
+      { saat: '02.00', ad: 'Ateş 37,0', uzun: 'Ateş 37,0\'a indi. Hasta rahatladı.' },
+      { saat: '03.00', ad: 'Potasyum 5,9; tedavi verildi, 06.00 kontrol', uzun: 'Laboratuvar aradı: Potasyum 5,9. Tedavi başlandı, saat 06.00\'da kontrol kanı alınacak.', kritik: 'potasyum' },
+      { saat: '04.00', ad: 'Uyuyamadığını söyledi', uzun: 'Hasta uyuyamadığını söyledi, yastığı değiştirildi.' },
+      { saat: '05.00', ad: 'Serum torbası değişti', uzun: 'Serum torbası bitti, yenisi takıldı.' },
+      { saat: '06.00', ad: 'Koridorda gürültü', uzun: 'Yan odaya yeni hasta yattı, koridor bir süre gürültülüydü.' },
+      { saat: '07.00', ad: 'Nabız 78', uzun: 'Nabız 78, tansiyon 120/75. Hasta uyuyor.' },
+    ];
+    const SON = OLAYLAR.length - 1;
+
+    /* ---------- 1) kulaktan kulağa ---------- */
+    const kSurgu = kok.querySelector('[data-kulak-surgu]');
+    const kOran = kok.querySelector('[data-kulak-oran]');
+    const kCubuklar = kok.querySelector('[data-kulak-cubuklar]');
+    const kMetin = kok.querySelector('[data-kulak-metin]');
+    const kSaat = kok.querySelector('[data-kulak-saat]');
+    const kOynat = kok.querySelector('[data-kulak-oynat]');
+    let kT = SON;
+    let kZaman = 0;
+
+    kCubuklar.innerHTML = OLAYLAR.map(
+      (o, i) =>
+        `<div class="nd-cubuk" data-i="${i}"${o.kritik === 'alerji' ? ' data-kritik' : ''}><span class="saat">${o.saat}</span><span class="yol"><span class="dolgu"></span><span class="ad">${o.ad}</span></span><span class="yuzde"></span></div>`
+    ).join('');
+    const kSatirlar = [...kCubuklar.querySelectorAll('.nd-cubuk')];
+
+    function kulakCiz() {
+      const r = Number(kSurgu.value);
+      kOran.textContent = yuzde(r * 100);
+      let enb = 1;
+      const g = OLAYLAR.map((_, i) => (i <= kT ? Math.pow(r, kT - i) : 0));
+      g.forEach((v) => { if (v > enb) enb = v; });
+      kSatirlar.forEach((el, i) => {
+        const gelecek = i > kT;
+        el.toggleAttribute('data-gelecek', gelecek);
+        el.querySelector('.dolgu').style.width = gelecek ? '0%' : Math.max(0.5, (g[i] / enb) * 100) + '%';
+        el.querySelector('.yuzde').textContent = gelecek ? '' : yuzde(g[i] * 100);
+      });
+      kSaat.textContent = kT < SON ? `Saat ${OLAYLAR[kT].saat}` : 'Sabah 07.00, devir zamanı';
+      if (kT < SON) { kMetin.textContent = 'Gece ilerliyor. Her saat başı eski bilgilerin hepsi aynı oranla küçülüyor, yenisi tam güçle ekleniyor.'; return; }
+      const alerji = g[0] * 100;
+      if (r > 1.001) {
+        kMetin.textContent = `Oran yüzde yüzün üstünde: Eski bilgi her devirde büyüyor. Akşamki alerji sabaha ${yuzde(alerji)} güçle ulaşıyor ve her şeyi bastırıyor; son saatlerde olanlar duyulmuyor. Ağda bunun adı patlayan gradyan. İkisi de aynı hastalığın iki ucu.`;
+      } else if (r > 0.999) {
+        kMetin.textContent = 'Oran tam yüzde yüz: Hiçbir şey unutulmuyor ve hiçbir şey ayırt edilmiyor. Akşam yemeği de penisilin alerjisi de aynı güçte. Her şeyi hatırlamak, hiçbir şeyi seçmemek demek. Bu dengeyi elle tutturmak mümkün değil; ikinci devirde çözümünü göreceğiz.';
+      } else if (alerji < 5) {
+        kMetin.textContent = `Sabah nöbeti alan hekime penisilin alerjisinin yalnızca ${yuzde(alerji)} kadarı ulaşıyor. On bir kez devredildi ve her seferinde biraz daha soldu. Son bir iki saatte olanlar ise capcanlı. Yinelemeli ağın derdi tam olarak bu: Yakını iyi hatırlar, uzağı kaybeder.`;
+      } else {
+        kMetin.textContent = `Alerji bilgisi sabaha ${yuzde(alerji)} güçle ulaştı; fena değil. Ama bu yalnızca on iki saatlik bir gece. Aynı oranla üç günlük bir yatışı ya da iki sayfalık bir hekim notunu düşünün. Sürgüyü yüzde yetmişe çekip farkı görün.`;
+      }
+    }
+    kSurgu.addEventListener('input', () => { clearInterval(kZaman); kT = SON; kulakCiz(); });
+    kOynat.addEventListener('click', () => {
+      clearInterval(kZaman);
+      kT = 0;
+      kulakCiz();
+      kZaman = window.setInterval(() => {
+        kT += 1;
+        kulakCiz();
+        if (kT >= SON) clearInterval(kZaman);
+      }, 650);
+    });
+    kulakCiz();
+
+    /* ---------- 2) nöbet defteri ---------- */
+    const dOlay = kok.querySelector('[data-defter-olay]');
+    const dSayac = kok.querySelector('[data-defter-sayac]');
+    const dSatirlar = kok.querySelector('[data-defter-satirlar]');
+    const dMetin = kok.querySelector('[data-defter-metin]');
+    const dYaz = kok.querySelector('[data-defter-yaz]');
+    const dGec = kok.querySelector('[data-defter-gec]');
+    const SORULAR = [
+      { k: 'alerji', s: 'Ateşi yeniden çıkarsa hangi antibiyotik verilmemeli?', c: 'Penisilin. Akşam 20.00\'de söylenmişti.' },
+      { k: 'aclik', s: 'Kahvaltı tepsisi geldi. Hasta yiyebilir mi?', c: 'Hayır. Saat 09.00\'da endoskopi var, gece yarısından beri aç olmalı.' },
+      { k: 'potasyum', s: 'Laboratuvar sabah bir sonuç gönderdi. Neyin kontrolü bu?', c: 'Potasyumun. Gece 5,9 çıkmış, tedavi verilmiş, 06.00\'da kontrol istenmişti.' },
+    ];
+    let dI = 0;
+    let defter = [];
+    let dBekleyen = false;
+
+    function defterCiz() {
+      const bitti = dI > SON;
+      dSayac.textContent = bitti ? 'Sabah 08.00 · devir' : `Olay ${dI + 1} / ${OLAYLAR.length} · saat ${OLAYLAR[dI].saat}`;
+      if (!bitti) {
+        dOlay.innerHTML = `<div class="font-display text-base font-semibold text-ink">${OLAYLAR[dI].saat}</div><div class="mt-1 text-sm leading-relaxed text-ink-2">${OLAYLAR[dI].uzun}</div>`;
+      }
+      dYaz.disabled = bitti || dBekleyen;
+      dGec.disabled = bitti;
+      dGec.textContent = dBekleyen ? 'Vazgeç, geç' : 'Geç';
+      let h = '';
+      for (let j = 0; j < 3; j++) {
+        const o = defter[j];
+        if (o === undefined) { h += '<div class="nd-satir">boş satır</div>'; continue; }
+        const dogru = bitti && OLAYLAR[o].kritik ? ' data-sonuc="dogru"' : '';
+        h += `<div class="nd-satir" data-dolu${dogru}><span><span class="font-mono text-xs text-ink-3">${OLAYLAR[o].saat}</span> ${OLAYLAR[o].ad}</span>${bitti ? '' : `<button type="button" data-sil="${j}">Sil</button>`}</div>`;
+      }
+      dSatirlar.innerHTML = h;
+      if (bitti) {
+        let puan = 0;
+        let s = '';
+        SORULAR.forEach((q) => {
+          const var_ = defter.some((o) => OLAYLAR[o].kritik === q.k);
+          if (var_) puan++;
+          s += `<div class="nd-soru" data-sonuc="${var_ ? 'dogru' : 'yanlis'}"><div class="text-sm font-semibold text-ink">${q.s}</div><div class="mt-0.5 text-sm text-ink-2">${var_ ? 'Defterinizde yazıyor. ' : 'Defterinizde yok. '}${q.c}</div></div>`;
+        });
+        dOlay.innerHTML = `<div class="font-display text-base font-semibold text-ink">Sabah oldu: ${puan} / 3</div>${s}`;
+        dMetin.textContent =
+          puan === 3
+            ? 'Üçünü de taşıdınız. Farkında olmadan üç karar verdiniz: Neyi yazacağınıza (giriş kapısı), neyi sileceğinize (unutma kapısı) ve sabah hangi satırı okuyacağınıza (çıkış kapısı). LSTM hücresinin içinde tam olarak bu üç kapı var. Tek fark şu: Size hangi bilginin önemli olduğunu klinik sezginiz söyledi; ağ bunu sabah sorularına verdiği yanlış cevaplardan geriye doğru öğrenir.'
+            : 'Bir şey kaçtı. Geceyi baştan oynayın ve şuna dikkat edin: Ateş yükseldi ama düştü; o satır hâlâ defterde durmalı mı? Yer açmak için silmek de yazmak kadar önemli bir karar. LSTM\'de bunun adı unutma kapısı.';
+      } else if (dBekleyen) {
+        dMetin.textContent = 'Defter dolu. Bunu yazmak için bir satırı silmeniz gerekiyor: Hangisi sabaha kadar işe yaramayacak?';
+      } else if (dI === 0) {
+        dMetin.textContent = 'İlk olay geldi. Unutmayın, yalnızca üç satırınız var ve gece uzun.';
+      } else {
+        dMetin.textContent = `${defter.length} satır dolu. Her olayda kendinize sorun: Sabah nöbeti alan hekim bunu bilmezse ne olur?`;
+      }
+    }
+    function ilerle() { dBekleyen = false; dI += 1; defterCiz(); }
+    dYaz.addEventListener('click', () => {
+      if (defter.length < 3) { defter.push(dI); ilerle(); }
+      else { dBekleyen = true; defterCiz(); }
+    });
+    dGec.addEventListener('click', ilerle);
+    dSatirlar.addEventListener('click', (ev) => {
+      const b = ev.target.closest('[data-sil]');
+      if (!b) return;
+      defter.splice(Number(b.dataset.sil), 1);
+      if (dBekleyen) { defter.push(dI); ilerle(); } else defterCiz();
+    });
+    kok.querySelector('[data-defter-bastan]').addEventListener('click', () => { dI = 0; defter = []; dBekleyen = false; defterCiz(); });
+    defterCiz();
+
+    /* ---------- 3) vizit ---------- */
+    const vCumleler = kok.querySelector('[data-vizit-cumleler]');
+    const vKelimeler = kok.querySelector('[data-vizit-kelimeler]');
+    const vMetin = kok.querySelector('[data-vizit-metin]');
+    const CUMLELER = [
+      {
+        ad: 'Yok',
+        k: ['Hastada', 'ateş', ',', 'öksürük', 've', 'balgam', 'yok', '.'],
+        ilk: 6,
+        b: {
+          6: { w: { 1: 0.32, 3: 0.31, 5: 0.3 }, m: '"Yok" kelimesi tek başına hiçbir şey söylemez; neyin olmadığını bulmak için geriye bakar ve üç belirtiye neredeyse eşit ağırlık verir. Kelimeleri tek tek sayan bir yöntem bu cümlede ateş, öksürük ve balgam görür ve hastayı hasta sanır. Klinik metnin en sık tuzağı budur.' },
+          1: { w: { 6: 0.55, 0: 0.2 }, m: '"Ateş" kelimesi de cümlenin sonuna bakıyor: Var mı, yok mu? Anlamını altı kelime ötedeki tek bir hece belirliyor.' },
+          0: { w: { 6: 0.35, 1: 0.2, 3: 0.2, 5: 0.2 }, m: '"Hastada" kelimesi cümlenin geri kalanına dağınık bakıyor; kimden söz edildiğini biliyor, ne olduğunu arıyor.' },
+        },
+      },
+      {
+        ad: 'MS (kalp)',
+        k: ['Sol', 'yana', 'yatınca', 'üfürüm', 'duyuldu', ',', 'MS', 'düşünüldü', ';', 'ekokardiyografi', 'istendi', '.'],
+        ilk: 6,
+        b: {
+          6: { w: { 3: 0.48, 9: 0.38 }, m: 'Bu cümlede MS, mitral stenoz. Bunu "üfürüm" ve "ekokardiyografi" kelimelerine bakarak anlıyor. Şimdi yandaki "MS (sinir)" cümlesine geçin ve aynı iki harfe yeniden dokunun.' },
+          9: { w: { 6: 0.5, 3: 0.3 }, m: '"Ekokardiyografi" neden istendiğini arıyor ve MS ile üfürümde buluyor. Bakış iki yönlü: Her kelime hem bakar hem bakılır.' },
+        },
+      },
+      {
+        ad: 'MS (sinir)',
+        k: ['Sol', 'gözde', 'bulanık', 'görme', 've', 'kolda', 'uyuşma', 'var', ',', 'MS', 'düşünüldü', ';', 'beyin', 'MR', 'istendi', '.'],
+        ilk: 9,
+        b: {
+          9: { w: { 3: 0.3, 6: 0.3, 13: 0.28 }, m: 'Aynı iki harf, bambaşka hastalık: Burada MS, multipl skleroz. Kelime değişmedi, baktığı yerler değişti: "görme", "uyuşma" ve "MR". Sözlüğe bakarak çözemezsiniz; anlam komşulardan gelir. Dikkat mekanizmasının yaptığı iş tam olarak budur.' },
+          13: { w: { 9: 0.5, 12: 0.3 }, m: '"MR" hangi organın çekileceğini "beyin"den, neden çekileceğini "MS"ten öğreniyor.' },
+        },
+      },
+      {
+        ad: 'Uzak bilgi',
+        k: ['Penisilin', 'alerjisi', 'olan', 'hasta', 'gece', 'ateşlendi', ',', 'kültür', 'alındı', ',', 'sonuç', 'beklenirken', 'nöbetçi', 'hekim', 'antibiyotik', 'yazdı', '.'],
+        ilk: 14,
+        b: {
+          14: { w: { 0: 0.44, 1: 0.36, 5: 0.1 }, m: '"Antibiyotik" kelimesi cümlenin en başına, on dört kelime geriye bakıyor: "Penisilin alerjisi". Kulaktan kulağa devirde bu bilgi on dört kez devredilip solacaktı. Burada arada kaç kelime olduğunun önemi yok; her kelime her kelimeye tek adım uzakta.' },
+          5: { w: { 4: 0.3, 7: 0.3, 14: 0.25 }, m: '"Ateşlendi" ne zaman olduğuna ve ardından ne yapıldığına bakıyor: Gece, kültür, antibiyotik.' },
+        },
+      },
+    ];
+    let vC = 0;
+    let vS = CUMLELER[0].ilk;
+    const noktalama = (k) => /^[.,;]$/.test(k);
+
+    vCumleler.innerHTML = CUMLELER.map((c, i) => `<button type="button" class="nd-chip" data-c="${i}" aria-pressed="${i === 0}">${c.ad}</button>`).join('');
+    const vBtn = [...vCumleler.querySelectorAll('[data-c]')];
+
+    function vizitCiz() {
+      const c = CUMLELER[vC];
+      const bak = c.b[vS];
+      vKelimeler.innerHTML = c.k
+        .map((k, i) => {
+          if (noktalama(k)) return `<span class="nd-kelime" data-noktalama>${k}</span>`;
+          const w = bak && bak.w[i] ? bak.w[i] : 0;
+          const stil = w ? ` style="background: color-mix(in srgb, var(--color-accent) ${Math.round(w * 150)}%, transparent)"` : '';
+          const etiket = w ? `<sup class="ml-0.5 font-mono text-[10px] font-semibold">${Math.round(w * 100)}</sup>` : '';
+          return `<button type="button" class="nd-kelime" data-k="${i}"${i === vS ? ' data-secili' : ''}${stil}>${k}${etiket}</button>`;
+        })
+        .join('');
+      vMetin.textContent = bak
+        ? bak.m
+        : `"${c.k[vS]}" kelimesi için bakış oranı çizilmedi. Bu cümlede çerçeveli kelimeyi ve yanındaki birkaç kelimeyi deneyin; en öğretici olanlar onlar.`;
+    }
+    vBtn.forEach((b) => b.addEventListener('click', () => { vC = Number(b.dataset.c); vS = CUMLELER[vC].ilk; sec(vBtn, b); vizitCiz(); }));
+    vKelimeler.addEventListener('click', (ev) => {
+      const b = ev.target.closest('[data-k]');
+      if (!b) return;
+      vS = Number(b.dataset.k);
+      vizitCiz();
+    });
+    vizitCiz();
+  }
+</script>

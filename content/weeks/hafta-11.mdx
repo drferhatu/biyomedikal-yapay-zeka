@@ -1,0 +1,260 @@
+---
+week: 11
+title: "Nöbet Devri: Hafızası Olan Ağlar"
+topic: "Dizisel modeller: RNN/LSTM ve Transformer'ların biyomedikal uygulamaları; klinik metin (NLP) analizine giriş"
+description: "Bir hastanın gecesi sabaha üç ayrı biçimde devredilir: Kulaktan kulağa, üç satırlık bir defterle ve herkesin aynı odada olduğu vizitle. Bu üç devir yinelemeli ağı, LSTM'i ve dönüştürücüyü anlatır. Ardından klinik metnin tuzakları ve cümlenin sonunu getiren makineler. Telefonda oynanan nöbet devri kutusuyla."
+module: m4
+exam: false
+status: hazir
+changeNote: ""
+tags:
+  - "sıralı veri"
+  - "RNN"
+  - "LSTM"
+  - "GRU"
+  - "dikkat"
+  - "Transformer"
+  - "BERT"
+  - "klinik metin"
+  - "dil modeli"
+  - "olumsuzlama"
+  - "kimliksizleştirme"
+objectives:
+  - "Sıranın anlam taşıdığı verileri tanır ve bunların neden tek bir tablo satırına sığmadığını açıklar."
+  - "Yinelemeli ağın gizli durumunu bir devir özeti olarak anlatır; uzak bilginin neden kaybolduğunu sayıyla gösterir."
+  - "LSTM'in üç kapısının ne işe yaradığını klinik bir örnek üzerinden açıklar."
+  - "Dikkat mekanizmasını, her kelimenin diğer kelimelere bakması olarak anlatır; dönüştürücünün yinelemeli ağa göre kazancını ve bedelini söyler."
+  - "Klinik metnin dört tuzağını (olumsuzlama, kısaltma, kopyalanmış metin, kimlik bilgisi) tanır ve dil modellerinin çıktısına ne zaman güvenilmeyeceğini gerekçelendirir."
+methods:
+  - "Yinelemeli ağ (RNN)"
+  - "LSTM / GRU"
+  - "Dikkat ve Transformer"
+  - "Kelime parçaları ve gömme"
+  - "Hazır dil modeline ince ayar"
+tools:
+  - "PyTorch"
+  - "Hugging Face transformers"
+  - "scikit-learn"
+datasets:
+  - name: "PhysioNet AF Classification Challenge 2017"
+    url: "https://physionet.org/content/challenge-2017/"
+    note: "Ham EKG dizisi."
+  - name: "MIMIC-III Demo (notlar ve zaman serisi)"
+    url: "https://physionet.org/content/mimiciii-demo/"
+    note: "Düzensiz aralıklı hastane kayıtları."
+  - name: "MTSamples (açık klinik transkript örnekleri)"
+    url: "https://mtsamples.com/"
+    note: "Klinik metin sınıflandırma alıştırması."
+resources:
+  - title: "Hochreiter S, Schmidhuber J. Long Short-Term Memory. Neural Computation 1997."
+    url: "https://doi.org/10.1162/neco.1997.9.8.1735"
+    kind: makale
+    note: "Haftanın hikâyesindeki makale."
+  - title: "Vaswani A ve ark. Attention Is All You Need. NeurIPS 2017."
+    url: "https://arxiv.org/abs/1706.03762"
+    kind: makale
+    note: "Dönüştürücüyü tanıtan sekiz yazarlı çalışma."
+  - title: "Rajkomar A ve ark. Scalable and accurate deep learning with electronic health records. npj Digit Med 2018."
+    url: "https://doi.org/10.1038/s41746-018-0029-1"
+    kind: makale
+    note: "Hastanın bütün kaydını bir dizi olarak okuyan ağlar."
+  - title: "Chapman WW ve ark. A simple algorithm for identifying negated findings and diseases in discharge summaries. J Biomed Inform 2001."
+    url: "https://doi.org/10.1006/jbin.2001.1029"
+    kind: makale
+    note: "Klinik metinde olumsuzlama sorunu."
+  - title: "Lee J ve ark. BioBERT: a pre-trained biomedical language representation model for biomedical text mining. Bioinformatics 2020."
+    url: "https://doi.org/10.1093/bioinformatics/btz682"
+    kind: makale
+  - title: "Alsentzer E ve ark. Publicly Available Clinical BERT Embeddings. 2019."
+    url: "https://arxiv.org/abs/1904.03323"
+    kind: makale
+  - title: "Goodfellow ve ark. Deep Learning, Bölüm 10 (Sequence Modeling)."
+    url: "https://www.deeplearningbook.org/contents/rnn.html"
+    kind: kitap
+    note: "Matematiğini görmek isteyenler için."
+---
+
+import NobetDevri from '@/components/NobetDevri.astro';
+
+## Ön Okuma ve Hazırlık
+
+Okuma yok, küçük bir deney var. Telefonunuzda boş bir mesaj açın, "Hasta bugün" yazın ve klavyenin önerdiği ortadaki kelimeye on kez basın. Çıkan cümleyi silmeyin, derse getirin. En saçma cümleyi yazan kazanır.
+
+Bir de şunu düşünün: Bir arkadaşınıza uzun bir hikâye anlattınız, o da başkasına anlattı, o da bir başkasına. Dördüncü kişiye hikâyenin neresi ulaşır, neresi kaybolur?
+
+> [!not] Dersin akışı
+> Bugün tek bir hastanın tek bir gecesini izleyeceğiz ve o geceyi sabah nöbetine üç ayrı biçimde devredeceğiz. Her devir bir mimariyi öğretiyor; adlarını en sona saklıyoruz.
+>
+> 13.15 haftanın hikâyesi (10 dk). 13.25 sıra neden anlamdır (10 dk). 13.35 birinci devir, kulaktan kulağa (25 dk). 14.00 ikinci devir, nöbet defteri (25 dk). 14.25 ara. 14.40 üçüncü devir, vizit (30 dk). 15.10 kelimeler sayıya nasıl döner ve klinik metnin dört tuzağı (25 dk). 15.35 cümlenin sonunu getiren makine ve klavye yarışması (15 dk). 15.50 sizin veriniz için hangisi (10 dk).
+
+## Haftanın Hikâyesi: Kimsenin Okumadığı Tez
+
+1991, Münih. Sepp Hochreiter adında bir öğrenci bitirme tezini yazıyor. Konusu, o yıllarda herkesin umut bağladığı bir ağ türü: Kendi çıktısını bir sonraki adımda yeniden girdi olarak alan, yani geçmişi hatırlayabilen ağlar. Kâğıt üzerinde her şey güzel. Uygulamada ağ, birkaç adım öncesinden fazlasını bir türlü öğrenemiyor ve kimse nedenini bilmiyor.
+
+Hochreiter nedenini buluyor ve tezine yazıyor. Ağ hatasını geriye doğru taşırken, her adımda o hatayı birden küçük bir sayıyla çarpıyor. On adım geriye gidildiğinde hata, on kez küçülmüş oluyor ve geriye öğrenecek bir şey kalmıyor. Ağ unutkan değil; geçmişe ulaşacak sinyal yolda sönüyor.
+
+Tez Almanca. Bir bitirme tezi olduğu için hiçbir dergide yayımlanmıyor. Dünyada bu sorunla boğuşan onlarca araştırmacı var ve neredeyse hiçbiri onu okumuyor.
+
+Hochreiter ile danışmanı Jürgen Schmidhuber sorunu çözmeye girişiyor. Fikirleri şaşırtıcı ölçüde basit: Bilgiyi her adımda yeniden yazıp bozmak yerine, ona dokunulmadan taşınabileceği ayrı bir yol aç; o yola neyin gireceğine ve neyin çıkacağına karar veren kapılar koy. Makaleyi bir konferansa gönderiyorlar. Reddediliyor. 1997'de bir dergide yayımlanıyor ve yıllarca pek kimsenin ilgisini çekmiyor. Adı da pek davetkâr değil: Uzun kısa süreli bellek, kısaca LSTM.
+
+Aradan yaklaşık yirmi yıl geçiyor. Telefonunuz konuşmanızı yazıya dökmeye başlıyor, çeviri uygulamaları bir gecede gözle görülür biçimde iyileşiyor, klavyeniz sıradaki kelimeyi tahmin ediyor. Hepsinin içinde aynı reddedilmiş makale çalışıyor.
+
+Hikâyenin son perdesi 2017'de. Sekiz araştırmacı çıkıp bambaşka bir şey söylüyor: Devretmeye, sırayla taşımaya hiç gerek yok; herkes herkese doğrudan baksın. Makalenin başlığı bir Beatles şarkısına gönderme. Bugün konuştuğunuz bütün sohbet robotları o makalenin torunu.
+
+Aklınızda iki şey kalsın. Birincisi, bu hafta üç fikir göreceğiz ve her biri bir öncekinin derdini çözmek için doğdu. İkincisi, iyi bir fikrin anlaşılması yirmi yıl sürebilir; reddedilmek yanlış olduğunuzu göstermez.
+
+## Nöbet Devri Kutusu
+
+Aşağıdaki kutu telefonunuzda çalışır. Üç sekmesi, bugünkü üç devre karşılık geliyor; notlarda sırası geldikçe açacağız.
+
+<NobetDevri />
+
+## Ders Notları
+
+### Sıra neden anlamdır?
+
+Geçen hafta görüntüye baktık ve küçük bir pencereyi mekânda gezdirdik. Bugün aynı işi zamanda yapacağız.
+
+Şu ana kadar gördüğümüz tablolarda bir hastanın sütunlarını karıştırsanız hiçbir şey değişmezdi; yaş önce de gelse sonra da gelse aynı yaştır. Hastanede ise verinin çoğu böyle değildir. "Önce ilaç verildi, sonra döküntü çıktı" ile "önce döküntü çıktı, sonra ilaç verildi" aynı kelimelerden oluşur ama iki ayrı hastalığı anlatır. Monitördeki nabız dizisi, üç gün boyunca alınan kan değerleri, bir EKG şeridi, bir hekimin yazdığı not: Hepsinde anlam, şeylerin sırasında saklıdır.
+
+Bu verilerin ikinci bir derdi daha var: Boyları eşit değildir. Bir hasta iki gün yatar, öbürü yirmi gün. Bir not üç satırdır, öbürü üç sayfa. Tabloya sığdırmak için her hastadan "son değer, ortalama, en yüksek" gibi özetler çıkarabilirsiniz, ki 7. haftada bunu yaptık. Ama özet çıkarırken sırayı atarsınız.
+
+O yüzden bugün şunu soruyoruz: Sırayla gelen bir şeyi, sırasını bozmadan nasıl okuruz? Cevabı bir hastanın gecesinde arayacağız. Hasta akşam 20.00'de yatıyor, sabah 08.00'de nöbet değişiyor. Arada on iki şey oluyor. Sabah gelen hekime bunlardan ne ulaşacak?
+
+### Birinci devir: Kulaktan kulağa
+
+Kutuda "Kulaktan kulağa" sekmesini açın. Kural şu: Kimse geceyi baştan sona hatırlamıyor. Her saat başı, o ana kadar olanların tek bir özeti var; yeni bir şey olunca özet güncelleniyor ve bir sonraki saate devrediliyor. Elde hep tek bir özet var, eskisi yenisinin içinde eriyor.
+
+"Geceyi oynat" düğmesine basın ve en üstteki satırı izleyin: Penisilin alerjisi. Akşam 20.00'de capcanlı. Her devirde biraz soluyor. Sabaha geldiğinde, sürgü yüzde yetmişteyken, ondan geriye yüzde iki kadarı kalmış. Son saatte ölçülen nabız ise tam güçte. Sabah nöbeti alan hekim hastanın nabzını biliyor, alerjisini bilmiyor.
+
+Çocukken oynadığınız kulaktan kulağa oyunu budur ve **yinelemeli ağ** dediğimiz şey de budur. Ağın içinde tek bir küçük hücre vardır. Her adımda iki şey alır: Yeni gelen veriyi ve bir önceki adımdan devraldığı özeti. İkisini karıştırır, yeni bir özet üretir, bir sonrakine devreder. Bu özete **gizli durum** denir. Geçen hafta aynı filtreyi görüntünün her yerinde kullanmıştık; burada aynı hücreyi zamanın her anında kullanıyoruz. Dizinin boyu ne olursa olsun işler: İki günlük yatış için kırk sekiz kez, yirmi günlük için dört yüz seksen kez çalışır.
+
+Derdi de oyundaki dertle aynıdır. Sürgüyle oynayın. Yüzde doksanda alerjinin üçte birine yakını sabaha ulaşıyor; yüzde yetmişte yüzde ikisi, yüzde ellide binde birinden azı. Şimdi bunu on iki saat yerine üç günlük bir yatış ya da iki sayfalık bir not için düşünün.
+
+Asıl sorun öğrenirken çıkar. 8. haftada ağın hatasını geriye doğru taşıyıp her bağlantıya suç payı dağıttığını görmüştük. Burada geriye gitmek, devir zincirini sondan başa doğru yürümek demektir: Sabah bir hata oldu, kim sorumlu? 07.00'deki devir mi, 06.00'daki mi? Her adım geriye gidildiğinde suç payı yine birden küçük bir sayıyla çarpılır. Akşam 20.00'ye vardığınızda payın sıfırdan farkı kalmaz. Ağ, "alerji bilgisini daha iyi taşımalıydım" dersini hiç alamaz, çünkü hatanın sesi oraya ulaşmaz. Hochreiter'in tezinde bulduğu şey budur ve adı **kaybolan gradyan**dır.
+
+Sürgüyü yüzde yüzün üstüne çekin. Bu kez eski bilgi her devirde büyüyor ve her şeyi bastırıyor. Buna da **patlayan gradyan** denir. İki uç arasındaki dengeyi elle tutturmak mümkün değildir.
+
+> [!ornek] Günlük hayattan
+> Bir diziyi baştan sona tek oturuşta izlediniz. Son bölümdeki sürprizi hatırlıyorsunuz, ama ilk bölümde kapının önünde kim duruyordu? Katil oydu ve siz unuttunuz. Yinelemeli ağ dizi izleyen yorgun bir seyircidir.
+
+### İkinci devir: Nöbet defteri
+
+"Defter" sekmesine geçin. Artık elinizde bir defter var, ama yalnızca üç satırlık. Gece boyunca aynı on iki olay tek tek gelecek. Her birinde karar sizin: Yazacak mısınız, geçecek misiniz? Defter dolduğunda yeni bir şey yazmak için bir satırı silmeniz gerekecek. Sabah üç soru soracağım. Oynayın.
+
+Bitirdiğinizde ne yaptığınıza bakalım. Akşam yemeğini yazmadınız. Penisilin alerjisini yazdınız ve sabaha kadar silmediniz. Ateş 38,4 çıktığında belki yazdınız; bir saat sonra 37,0'a inince yer açmak için sildiniz. Sabah kahvaltı sorulduğunda defterde yalnızca endoskopi satırını okudunuz, potasyum satırını değil.
+
+Farkında olmadan üç ayrı karar verdiniz ve Hochreiter ile Schmidhuber'in 1997'de önerdiği hücrenin içinde tam olarak bu üç karar var.
+
+Birincisi, yeni gelen şey deftere girsin mi? Buna **giriş kapısı** denir. İkincisi, defterdeki eski bir satır silinsin mi? Bu **unutma kapısı**dır. Üçüncüsü, şu anda sorulan soru için defterin hangi satırı okunsun? Bu da **çıkış kapısı**. Defterin kendisine **hücre durumu** denir ve bütün buluş oradadır: Deftere yazılan satır, biri silene kadar olduğu gibi durur. Her devirde yeniden anlatılıp bozulmaz. Penisilin alerjisi akşam yazıldıysa sabah harfi harfine oradadır.
+
+Bu yüzden hata sinyali de artık yolda sönmez. Defter boyunca geriye doğru, çarpılıp küçülmeden yürüyebilir. Ağ sabahki yanlışından "akşamki satırı silmemeliydim" dersini çıkarabilir.
+
+Sizinle ağ arasındaki tek fark şu: Size neyin önemli olduğunu klinik sezginiz söyledi. Ağa kimse söylemez. Binlerce geceyi oynar, sabah sorularını yanlış cevaplar ve kapılarını her seferinde biraz ayarlar. Sonunda "alerji" kelimesi geçtiğinde giriş kapısını açmayı, ateş düştüğünde unutma kapısını açmayı kendi öğrenir.
+
+Bu hücrenin biraz sadeleştirilmiş, iki kapılı bir kardeşi de vardır; ona **GRU** denir. Küçük verilerde çoğu zaman aynı işi görür.
+
+> [!nerede] Sahada
+> 2018'de yayımlanan bir çalışmada, iki büyük hastanedeki iki yüz binden fazla yatışın bütün kaydı, yani her tahlil, her ilaç, her not, zaman sırasıyla tek bir uzun dizi olarak bu tür ağlara okutuldu. Kimse elle öznitelik çıkarmadı. Ağ, hastane içi ölümü ve taburculuk sonrası yeniden yatışı, o güne kadar kullanılan klinik skorlardan daha iyi öngördü. Bizim üç satırlık defterin on binlerce satırlı hâli.
+
+### Üçüncü devir: Vizit
+
+Defter işe yaradı ama iki kusuru kaldı. Yine sırayla okumak zorundasınız; bir notun bininci kelimesine gelmek için önceki dokuz yüz doksan dokuzunu tek tek geçmeniz gerekir ve bu yavaştır. Ayrıca defterin boyu sınırlıdır; gece uzadıkça bir şeyler mutlaka dışarıda kalır.
+
+Hastanede bunun çözümü yüzyıllardır biliniyor: Vizit. Sabah herkes aynı odada toplanır. Dosyanın tamamı masadadır. Kimse kimseye fısıldamaz; biri bir şey söylediğinde herkes dosyanın ilgili sayfasına doğrudan bakar.
+
+"Vizit" sekmesini açın. İlk cümle karşınızda: "Hastada ateş, öksürük ve balgam yok." Çerçeveli kelime "yok". Baktığı kelimeler renklenmiş. "Yok" tek başına hiçbir şey söylemez; neyin olmadığını bulmak için geriye bakar ve üç belirtiye neredeyse eşit ağırlık verir. Buna **dikkat** denir: Her kelime, kendi anlamını bulmak için cümledeki diğer bütün kelimelere bakar ve her birine "sen bana ne kadar lazımsın" diye bir pay verir. Payların toplamı yüzde yüzdür.
+
+Şimdi "MS (kalp)" cümlesine geçin, sonra "MS (sinir)" cümlesine. Aynı iki harf. Birincisinde "üfürüm" ve "ekokardiyografi" kelimelerine bakıyor: Mitral stenoz. İkincisinde "görme", "uyuşma" ve "MR" kelimelerine bakıyor: Multipl skleroz. Kelime değişmedi, baktığı yerler değişti. Sözlüğe bakarak bunu çözemezsiniz; anlam komşulardan gelir. Siz de bir hekim notunu okurken aynısını yapıyorsunuz, yalnızca fark etmiyorsunuz.
+
+Son olarak "Uzak bilgi" cümlesini açın. "Antibiyotik" kelimesi on dört kelime geriye, cümlenin en başına bakıyor: "Penisilin alerjisi". Kulaktan kulağa devirde bu bilgi on dört kez devredilip solacaktı. Burada arada kaç kelime olduğunun önemi yok. Her kelime her kelimeye tek adım uzakta.
+
+Yalnızca bu bakışlardan kurulu ağa **dönüştürücü** (Transformer) denir ve 2017'deki sekiz kişinin iddiası tam olarak buydu: Devretmeye gerek yok, bakış yeter. İki büyük kazancı var. Uzak bilgi kaybolmaz. Ve bütün kelimeler aynı anda işlenebildiği için ekran kartlarında çok hızlı eğitilir; bugünkü dev dil modellerini mümkün kılan budur.
+
+İki de bedeli var. Birincisi, herkes aynı anda konuşunca sıra kaybolur; "ilaçtan sonra döküntü" ile "döküntüden sonra ilaç" aynı görünür. Bu yüzden her kelimeye bir sıra numarası iliştirilir; buna **konum bilgisi** denir. İkincisi, herkes herkese bakarsa bakış sayısı kelime sayısının karesi kadar olur. Bin kelimelik bir epikriz bir milyon bakış demektir. Uzun kayıtlarda bu hâlâ gerçek bir sorundur.
+
+> [!uyari] Renkli kelimeler açıklama mıdır?
+> Dikkat paylarını görmek çok cazip: Model neye baktıysa onu boyadık, işte açıklama. O kadar kolay değil. Bir kelimeye çok bakılması, kararın o kelime yüzünden verildiği anlamına gelmez. Kutudaki paylar da zaten öğretmek için elle çizildi, eğitilmiş bir modelden alınmadı. Gelecek hafta "model neye dayanarak karar verdi" sorusunu ciddiye alacağız ve buraya döneceğiz.
+
+### Kelimeler sayıya nasıl döner?
+
+Ağlar sayıyla çalışır. Bir kelimeyi sayıya çevirmenin iki adımı var.
+
+Önce metin parçalara bölünür. Her kelimeye ayrı bir numara vermek Türkçede işe yaramaz, çünkü "ameliyathanedekilerden" gibi bir kelimeyi sözlükte bulamazsınız; biz ekleri art arda dizerek her gün yeni kelime üretiriz. Çözüm, kelimeyi sık geçen parçalara ayırmaktır: "ameliyat", "hane", "deki", "ler", "den". Tıp terimleri de böyledir: "hipopotasemi" sözlükte olmasa bile "hipo", "potas", "emi" parçaları tanıdıktır. Bu parçalara **token** denir. Model kelime değil parça okur.
+
+Sonra her parçaya haritada bir yer verilir. Buna **gömme** denir. Bir şehir haritası düşünün: Hastaneler bir semtte, okullar başka bir semtte. Gömme haritasında da "insülin" ile "metformin" yan yana durur, "alçı" ile "atel" yan yana durur, iki grup birbirinden uzaktadır. Bu yerleri kimse elle koymaz; ağ milyonlarca cümle okurken birlikte geçen kelimeleri birbirine yaklaştırır. Dikkat mekanizmasının yaptığı iş, bu haritadaki sabit yeri cümleye göre kaydırmaktır: "MS" başlangıçta tek bir noktadadır, "üfürüm"ü görünce kardiyoloji semtine, "uyuşma"yı görünce nöroloji semtine doğru çekilir.
+
+### Klinik metnin dört tuzağı
+
+Hastane kayıtlarındaki bilginin büyük kısmı tabloda değil, hekimlerin ve hemşirelerin yazdığı serbest metindedir. Dört tuzağı bilmeden o metne dokunmayın.
+
+**Olumsuzlama.** "Ateş yok", "pnömoni lehine bulgu saptanmadı", "göğüs ağrısı tarif etmiyor". Klinik notlarda adı geçen bulguların hatırı sayılır bir kısmı aslında olmayan bulgulardır. Kelimeleri sayan bir yöntem "pnömoni" kelimesini görür ve hastayı pnömonili sayar. Vizit sekmesindeki ilk cümle bu yüzden oradaydı.
+
+**Kısaltma.** MS örneğini gördünüz. "HT" hipertansiyon da olabilir, hormon tedavisi de. Her bölümün, hatta her hekimin kendi kısaltmaları vardır. Bir hastanenin notlarıyla eğitilen model başka hastanede bu yüzden tökezler; 9. haftadan beri konuştuğumuz hastane imzasının metindeki hâli budur.
+
+**Kopyalanmış metin.** Hekimler zamanla yarışır ve dünkü notu kopyalayıp bugüne yapıştırır. Bir notun önemli bir bölümü yeni yazılmamış, önceki günden taşınmıştır. Model üç gün önce düzelmiş bir ateşi bugün de var sanabilir. Daha sinsisi şudur: Not, olay olduktan sonra yazılır. Yoğun bakıma alınacak hastayı öngörmek istiyorsunuz ve modeliniz çok başarılı; çünkü notta "yoğun bakıma devredildi" yazıyor. 2. haftadan beri sorduğumuz soru burada da geçerli: Tahmin anında bu cümle yazılmış mıydı?
+
+**Kimlik bilgisi.** Serbest metin hastanın adını, yakınının telefonunu, oturduğu mahalleyi içerir. Tablodan ad sütununu silmek kolaydır; cümlenin içine gömülü bir adı bulmak ayrı bir iştir. Bu temizliğe **kimliksizleştirme** denir. Klinik metinle çalışmanın ilk adımıdır ve etik kurul izniyle birlikte gelir. Hasta notunu bir sohbet robotuna yapıştırmak, o notu hastane dışına çıkarmaktır.
+
+### Cümlenin sonunu getiren makine
+
+Klavye deneyinizi açın. "Hasta bugün" yazıp on kez ortadaki öneriye bastınız. Kim okumak ister?
+
+Telefonunuzdaki klavye küçük bir **dil modeli**dir. Tek bir işi var: O ana kadar yazılanlara bakıp sıradaki kelimeyi tahmin etmek. "Hasta nefes darlığı ve göğüs" yazarsam hepiniz "ağrısı" diye tamamlarsınız; çünkü bu ikiliyi binlerce kez duydunuz. Model de aynısını yapar, yalnızca milyarlarca cümle okumuştur.
+
+Sohbet robotları bu klavyenin çok büyüğüdür: Dönüştürücüyle kurulmuş, internetin önemli bir kısmını okumuş, sıradaki parçayı tahmin eden bir model. Bir soruya cevap verirken de yaptığı şey budur: En olası devamı yazar, sonra bir sonrakini, sonra bir sonrakini.
+
+Bunu bilmek iki şeyi açıklar. Birincisi, neden bu kadar akıcı olduklarını: Dilin bütün kalıplarını görmüşlerdir. İkincisi, neden bazen uydurduklarını: Model "doğru" olanı değil "olası" olanı yazar. Var olmayan bir makaleyi yazar adı, dergi adı ve yılıyla birlikte üretebilir, çünkü kaynakça satırının nasıl göründüğünü çok iyi bilir. Sizin klavyenizin on basışta yazdığı saçma cümle ile bir sohbet robotunun uydurduğu kaynak arasındaki fark yalnızca ölçektir.
+
+Aynı aileden iki tür model var ve farkı bilmek işinize yarar. Biri cümlenin ortasından bir kelimeyi kapatıp onu tahmin ederek eğitilir; iki yöne de bakar, metni anlamakta iyidir. BERT ve onun tıbbi metinle eğitilmiş kardeşleri böyledir; bir radyoloji raporunda bulgu var mı yok mu diye sınıflandırma yapacaksanız bunlara bakarsınız. Öbürü yalnızca sola bakıp devamını yazar; sohbet robotları böyledir.
+
+Geçen haftanın bir dersi burada da geçerli: Bu modelleri sıfırdan eğitmezsiniz. Hazırını alır, kendi az sayıdaki etiketli notunuzla ince ayar yaparsınız. Kedi fotoğrafıyla görmeyi öğrenmiş ağın cilt kanserine taşınması neyse, milyonlarca makale okumuş modelin sizin iki bin epikrizinize taşınması odur.
+
+> [!uyari] Klinikte dil modeli
+> Bugün birçok hastanede hekim ile hastanın konuşmasını dinleyip muayene notunu yazan sistemler deneniyor. Hekimin ekrana değil hastaya bakmasını sağladıkları için seviliyorlar. Ama konuşmada hiç geçmemiş bir cümlenin nota girdiği örnekler de belgelendi. Kural şu: Modelin yazdığı her cümleyi, altına imza atacak hekim okur. Akıcı olması doğru olduğunu göstermez.
+
+### Sizin veriniz için hangisi?
+
+Bugün üç güçlü araç gördünüz. Hiçbirini kullanmak zorunda değilsiniz, ve çoğu zaman kullanmamalısınız.
+
+Hastanızın on beş ölçümü varsa ve bunlar tek bir andaki değerlerse, sıra diye bir şey yoktur; 4. ve 5. haftanın modelleri sizindir. Birkaç zaman noktası varsa önce elle özet çıkarın: Son değer, ilk değerle farkı, en yükseği, eğimi. Bu basit sütunlarla kurulmuş bir ağaç modeli, küçük veride yinelemeli ağı çoğu zaman geçer. Bir de hiçbir şey öğrenmeyen bir rakip koyun: "Yarınki değer bugünkünün aynısıdır" diyen model. Onu geçemeyen bir LSTM'in anlatacak hikâyesi yoktur.
+
+EKG gibi düzenli ve uzun bir sinyaliniz varsa geçen haftanın evrişimli ağının tek boyutlu hâli çoğu zaman yeter ve daha kolay eğitilir. Olayların düzensiz aralıklarla geldiği uzun bir hasta öyküsü varsa LSTM ya da GRU denemeye değer. Metniniz varsa sıfırdan başlamayın; hazır bir dil modeline ince ayar yapın.
+
+Ve hangisini seçerseniz seçin, dört haftadır sorduğumuz sorular yerinde duruyor: Bölmeyi hastaya göre mi yaptınız? Tahmin anında bu bilgi var mıydı? Basit model ne veriyordu?
+
+## Temel Kavramlar
+
+- **Sıralı veri**: Öğelerinin sırası anlam taşıyan ve boyu örnekten örneğe değişen veri. Sinyal, hasta öyküsü ve metin bu türdendir.
+- **Yinelemeli ağ (RNN)**: Aynı hücreyi her adımda çalıştıran ve geçmişi tek bir özetle taşıyan ağ.
+- **Gizli durum**: Yinelemeli ağın bir adımdan sonrakine devrettiği özet.
+- **Kaybolan gradyan**: Hata sinyalinin geriye doğru taşınırken her adımda küçülüp sönmesi. Ağın uzak geçmişten öğrenememesinin nedeni.
+- **LSTM ve GRU**: Bilgiyi ayrı bir hücre durumunda taşıyan ve giriş, unutma, çıkış kararlarını kapılarla veren yinelemeli hücreler.
+- **Dikkat**: Dizideki her öğenin diğer bütün öğelere bakıp her birine bir pay vermesi.
+- **Dönüştürücü (Transformer)**: Yinelemeyi bırakıp yalnızca dikkatle kurulan mimari. Sıra bilgisini ayrıca alır.
+- **Token ve gömme**: Metnin bölündüğü parçalar ve her parçaya anlam haritasında verilen yer.
+- **Dil modeli**: Sıradaki parçayı tahmin etmek üzere eğitilmiş model. Akıcılığı da uydurması da buradan gelir.
+- **Kimliksizleştirme**: Metindeki kişisel bilgilerin çıkarılması. Klinik metinle çalışmanın ön koşulu.
+
+## Uygulama / Laboratuvar
+
+Bu haftanın laboratuvarı kutunun kendisi. Derste yetişmeyenleri evde tamamlayın.
+
+1. **Kulaktan kulağa.** Alerji bilgisinin sabaha en az yüzde yirmi güçle ulaşması için sürgü en az kaçta olmalı? Aynı oranla gece on iki değil otuz altı saat sürseydi geriye ne kalırdı? Hesap makinesiyle bulun.
+2. **Defter.** Geceyi üç kez oynayın. İkinci oyunda ateş satırını hiç silmeyin ve sabah kaç soruyu cevaplayabildiğinize bakın. Üçüncü oyunda her şeyi yazmaya çalışın. Hangi kapı olmadan oyun kazanılamıyor?
+3. **Vizit.** "MS" içeren iki cümleyi yan yana düşünün. Kendi alanınızdan, anlamı komşu kelimelere göre değişen bir kısaltma bulun ve onu çözmek için hangi kelimelere bakılması gerektiğini yazın.
+
+Kod yazmak isteyenler için isteğe bağlı görev: PhysioNet 2017 EKG verisinde tek boyutlu bir evrişimli ağ ile bir LSTM'i kayıt-bazlı bölmeyle karşılaştırın ve ikisini 7. haftanın elle çıkarılmış öznitelikli modelinin yanına koyun. Sonra Hugging Face'ten hazır bir biyomedikal dil modeli indirip küçük bir metin sınıflandırma görevinde ince ayar yapın; hataların kaçının olumsuzlama içeren cümlelerde olduğunu sayın.
+
+## Tartışma Soruları
+
+1. Defter oyununda hangi satırın önemli olduğunu siz biliyordunuz. Ağ bunu hangi bilgiden öğrenir? Sabah soruları yanlış seçilmiş olsaydı ne öğrenirdi?
+2. Dikkat payları, modelin kararını açıklar mı? Bir kelimeye çok bakılması ile kararın o kelime yüzünden verilmesi arasındaki farkı bir örnekle anlatın.
+3. Bir hekim, hastasının notunu özetletmek için bir sohbet robotuna yapıştırıyor. Bu işlemde yanlış gidebilecek üç ayrı şeyi sayın.
+4. Kendi projenizde sıra bilgisi var mı? Varsa, onu atan basit bir özetle neyi kaybediyorsunuz?
+
+## Haftanın Özeti
+
+Bir hastanın gecesini üç kez devrettik. Kulaktan kulağa devirde her saat bir öncekinin özetini aldı ve akşam söylenen alerji sabaha ulaşmadı; yinelemeli ağ budur ve derdi kaybolan gradyandır. Nöbet defterinde neyi yazacağımıza, neyi sileceğimize ve neyi okuyacağımıza karar verdik; LSTM'in üç kapısı bunlardır. Vizitte herkes aynı odadaydı ve her kelime ihtiyacı olan kelimeye doğrudan baktı; dikkat ve dönüştürücü budur. Sonra kelimelerin sayıya nasıl döndüğünü, klinik metnin dört tuzağını ve cümlenin sonunu getiren makinelerin neden hem akıcı hem uydurmaya yatkın olduğunu gördük.
+
+Bu haftayla derin öğrenme modülü bitti. Elimizde artık çok güçlü ama içini göremediğimiz modeller var. Gelecek hafta, 9 Aralık'ta kapağı açıyoruz: Model neye dayanarak karar verdi ve bunu bir hekime nasıl anlatırız?
