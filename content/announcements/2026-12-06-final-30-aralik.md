@@ -1,6 +1,6 @@
 ---
 title: "30 Aralık: Final etkinliği yüz yüze, klasik sunum yok"
-date: 2026-12-09
+date: 2026-12-06
 pinned: true
 kind: sinav
 ---
