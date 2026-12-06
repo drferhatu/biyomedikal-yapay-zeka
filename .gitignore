@@ -39,3 +39,7 @@ notebooks/mitdb/
 
 # öğrenci vize sunumları (yerel; depoya girmez)
 vizeSunumlar/
+
+# yerel çalışma notları (depoya girmez)
+CLAUDE.md
+GUNLUK.md

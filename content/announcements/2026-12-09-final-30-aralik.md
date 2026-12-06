@@ -1,0 +1,10 @@
+---
+title: "30 Aralık: Final etkinliği yüz yüze, klasik sunum yok"
+date: 2026-12-09
+pinned: true
+kind: sinav
+---
+
+Dersin finali **30 Aralık Çarşamba** günü ders saatinde, sınıfta yapılacak. O gün herkesin **yüz yüze hazır bulunması** gerekiyor; lütfen takviminizi şimdiden ayarlayın.
+
+Final günü klasik bir slayt sunumu **olmayacak**. Yerine, projeleriniz üzerinden yürüyecek farklı bir etkinlik hazırlıyoruz. Etkinliğin nasıl işleyeceği ve sizden ne bekleneceği ilerleyen günlerde buradan duyurulacak; duyuru gelene kadar yeni bir sunum hazırlamanıza gerek yok, emeğinizi raporunuza ve deponuza verin.

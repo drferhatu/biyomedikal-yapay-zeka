@@ -1,0 +1,465 @@
+---
+/**
+ * Sorgu odası (12. hafta). Bağımlılık yok; her şey ziyaretçinin tarayıcısında çalışır.
+ *
+ * Konuşmayan bir modele üç yoldan soru sorulur:
+ *  1) Camdan model — her satırın katkısı görünen bir puan cetveli; tuhaf satır elle düzeltilir
+ *     (içsel yorumlanabilirlik, toplamsal modeller).
+ *  2) Karıştır — bir sütun karıştırılır, başarımın ne kadar düştüğüne bakılır (permütasyon önemi;
+ *     sızıntı, ilişkili öznitelikler ve gürültü sütunu örnekleriyle).
+ *  3) Tek düğme — bir değer değiştirilir, her hastanın riski yeniden sorulur (ICE ve kısmi bağımlılık).
+ *
+ * Hastalar tarayıcıda sabit bir tohumla üretilen kurgusal kayıtlardır. "Model" eğitilmiş bir ağ değil,
+ * öğretim amacıyla elle yazılmış bir fonksiyondur; puan cetvelindeki puanlar da elle verilmiştir.
+ * MDX içinde: <SorguOdasi />
+ */
+---
+<section class="so not-prose my-10 overflow-hidden rounded-2xl border border-line bg-white shadow-soft" data-so aria-label="Sorgu odası">
+  <div class="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-paper px-4 py-3 sm:px-5">
+    <div>
+      <div class="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-brand">Sorgu odası · cihazınızda çalışır</div>
+      <div class="mt-0.5 font-display text-lg font-semibold leading-snug text-ink">Konuşmayan modele üç soru</div>
+    </div>
+    <div class="so-tabs flex rounded-lg border border-line-2 bg-white p-0.5 text-sm font-semibold" role="tablist" aria-label="Soru seçimi">
+      <button type="button" role="tab" data-tab="cam" aria-selected="true">Camdan model</button>
+      <button type="button" role="tab" data-tab="karistir" aria-selected="false">Karıştır</button>
+      <button type="button" role="tab" data-tab="dugme" aria-selected="false">Tek düğme</button>
+    </div>
+  </div>
+
+  <!-- 1) CAMDAN MODEL -->
+  <div data-panel="cam" class="p-4 sm:p-5">
+    <div class="text-sm leading-relaxed text-ink-2">
+      Acile zatürreyle gelen bir hasta için puan cetveli. Her satırda bir seçim yapın; satırın riske kaç puan
+      eklediğini ya da riskten kaç puan düştüğünü anında görürsünüz. Gizli hiçbir şey yok: Toplam, satırların
+      toplamıdır.
+    </div>
+    <div class="mt-4 space-y-3" data-cam-satirlar></div>
+    <div class="mt-4 grid gap-3 sm:grid-cols-[1fr_auto] sm:items-center">
+      <div class="rounded-xl border-l-4 border-brand bg-brand-soft/40 px-4 py-3 text-sm leading-relaxed text-ink" data-cam-sonuc aria-live="polite"></div>
+      <button type="button" class="so-btn-ghost" data-cam-duzelt>Astım satırını düzelt</button>
+    </div>
+  </div>
+
+  <!-- 2) KARIŞTIR -->
+  <div data-panel="karistir" class="p-4 sm:p-5" hidden>
+    <div class="text-sm leading-relaxed text-ink-2">
+      Kalp yetmezliğiyle izlenen 400 kurgusal hasta ve içini göremediğimiz bir model. Bir sütuna dokunun: O sütundaki
+      değerler hastalar arasında rastgele dağıtılır, model aynı kalır. Model bocalıyorsa o sütuna yaslanıyordu.
+    </div>
+    <div class="mt-3 flex flex-wrap items-center gap-2">
+      <span class="text-sm font-semibold text-ink">Model:</span>
+      <button type="button" class="so-chip" data-kar-model="sizinti" aria-pressed="true">Takip süresi içeride</button>
+      <button type="button" class="so-chip" data-kar-model="temiz" aria-pressed="false">Takip süresi çıkarıldı</button>
+    </div>
+    <div class="mt-4 space-y-1.5" data-kar-satirlar></div>
+    <div class="mt-3 flex flex-wrap items-center gap-2">
+      <button type="button" class="so-btn-ghost" data-kar-yeniden>Yeniden karıştır</button>
+      <button type="button" class="so-btn-ghost" data-kar-sifirla>Hepsini geri koy</button>
+    </div>
+    <div class="mt-3 min-h-[5rem] rounded-xl border-l-4 border-brand bg-brand-soft/40 px-4 py-3 text-sm leading-relaxed text-ink" data-kar-metin aria-live="polite"></div>
+  </div>
+
+  <!-- 3) TEK DÜĞME -->
+  <div data-panel="dugme" class="p-4 sm:p-5" hidden>
+    <div class="text-sm leading-relaxed text-ink-2">
+      Aynı modelin temiz hâli. Kırk hasta seçtik. Her birinin tek bir değerini soldan sağa değiştirip modele yeniden
+      soruyoruz; geri kalan her şey o hastanın kendi değeri. Her ince çizgi bir hasta.
+    </div>
+    <div class="mt-3 flex flex-wrap items-center gap-2">
+      <button type="button" class="so-chip" data-dug-oz="yas" aria-pressed="true">Yaş</button>
+      <button type="button" class="so-chip" data-dug-oz="ef" aria-pressed="false">Kalbin pompa gücü</button>
+      <button type="button" class="so-chip" data-dug-oz="tans" aria-pressed="false">Tansiyon</button>
+    </div>
+    <div class="mt-3 overflow-hidden rounded-xl border border-line bg-paper">
+      <canvas data-dug-tuval class="block w-full" style="aspect-ratio: 16 / 10;" aria-label="Her hasta için risk eğrisi"></canvas>
+    </div>
+    <div class="mt-3 flex flex-wrap items-center gap-2">
+      <button type="button" class="so-chip" data-dug-katman="hasta" aria-pressed="true">Hastalar</button>
+      <button type="button" class="so-chip" data-dug-katman="ort" aria-pressed="true">Ortalama</button>
+      <button type="button" class="so-chip" data-dug-katman="renk" aria-pressed="false">Pompa gücüne göre boya</button>
+    </div>
+    <div class="mt-3 min-h-[4.5rem] rounded-xl border-l-4 border-brand bg-brand-soft/40 px-4 py-3 text-sm leading-relaxed text-ink" data-dug-metin aria-live="polite"></div>
+  </div>
+
+  <div class="border-t border-line bg-paper px-4 py-2.5 text-xs leading-relaxed text-ink-3 sm:px-5">
+    Hastalar kurgusaldır ve cihazınızda üretilir. Model eğitilmiş bir ağ değil, ders için elle yazılmış bir fonksiyondur;
+    puanlar ve eğriler gerçek bir klinik skoru temsil etmez.
+  </div>
+</section>
+
+<style is:global>
+  .so button { font-family: inherit; cursor: pointer; }
+  .so-tabs button { border-radius: 6px; padding: 6px 12px; font-size: inherit; font-weight: inherit; color: var(--color-ink-2); background: transparent; border: 0; }
+  .so-tabs button[aria-selected='true'] { background: var(--color-ink); color: var(--color-paper); }
+  .so-chip { border: 1px solid var(--color-line-2); border-radius: 999px; padding: 7px 13px; font-weight: 600; font-size: 13px; background: transparent; color: var(--color-ink-2); }
+  .so-chip[aria-pressed='true'] { background: var(--color-ink); border-color: var(--color-ink); color: var(--color-paper); }
+  .so-btn-ghost { border: 1px solid var(--color-line-2); border-radius: 10px; padding: 9px 14px; font-weight: 600; font-size: 13px; background: transparent; color: var(--color-ink); }
+  .so-btn-ghost:hover:not(:disabled) { border-color: var(--color-ink); }
+  .so-btn-ghost:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .so-cam-ad { font-size: 13px; font-weight: 700; color: var(--color-ink); }
+  .so-cam-sec { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 5px; }
+  .so-cam-sec button { border: 1px solid var(--color-line-2); border-radius: 8px; padding: 5px 10px; font-size: 12.5px; font-weight: 600; background: transparent; color: var(--color-ink-2); }
+  .so-cam-sec button[aria-pressed='true'] { background: var(--color-ink); border-color: var(--color-ink); color: var(--color-paper); }
+  .so-cam-yol { position: relative; height: 22px; margin-top: 6px; border-radius: 6px; background: var(--color-paper-2); }
+  .so-cam-yol::before { content: ''; position: absolute; left: 50%; top: -2px; bottom: -2px; width: 1px; background: var(--color-ink-3); }
+  .so-cam-dolgu { position: absolute; top: 3px; bottom: 3px; border-radius: 4px; background: var(--color-brand); transition: left 0.2s ease, width 0.2s ease; }
+  .so-cam-dolgu[data-eksi] { background: var(--color-accent); }
+  .so-cam-puan { position: absolute; right: 8px; top: 0; line-height: 22px; font-family: var(--font-mono); font-size: 11.5px; font-weight: 600; color: var(--color-ink); }
+  .so-cam-satir[data-tuhaf] .so-cam-ad::after { content: ' · tuhaf'; color: #c2410c; font-weight: 600; }
+
+  .so-kar { display: grid; grid-template-columns: minmax(0, 1fr) 62px; align-items: center; gap: 8px; width: 100%; border: 1px solid var(--color-line); border-radius: 9px; padding: 0; background: transparent; text-align: left; overflow: hidden; }
+  .so-kar:hover { border-color: var(--color-ink-3); }
+  .so-kar[aria-pressed='true'] { border-color: var(--color-ink); }
+  .so-kar[hidden] { display: none; }
+  .so-kar .yol { position: relative; height: 34px; background: var(--color-paper-2); }
+  .so-kar .dolgu { position: absolute; inset: 0 auto 0 0; background: var(--color-accent-soft); border-right: 2px solid var(--color-accent); transition: width 0.25s ease; }
+  .so-kar .ad { position: relative; z-index: 1; display: block; padding: 0 10px; line-height: 34px; font-size: 13.5px; color: var(--color-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .so-kar[aria-pressed='true'] .ad { font-weight: 700; }
+  .so-kar[aria-pressed='true'] .ad::before { content: '⤮ '; }
+  .so-kar .dusus { padding-right: 9px; font-family: var(--font-mono); font-size: 11.5px; text-align: right; color: var(--color-ink-2); }
+</style>
+
+<script>
+  const kok = document.querySelector('[data-so]');
+  if (kok) {
+    const sec = (grup, secili) => grup.forEach((b) => b.setAttribute('aria-pressed', b === secili ? 'true' : 'false'));
+    const tr = (v, n = 2) => v.toFixed(n).replace('.', ',');
+    const sig = (z) => 1 / (1 + Math.exp(-z));
+    const stil = getComputedStyle(document.documentElement);
+    const renk = (ad, yedek) => (stil.getPropertyValue(ad) || '').trim() || yedek;
+
+    /* ---------- sekmeler ---------- */
+    const sekmeler = [...kok.querySelectorAll('[data-tab]')];
+    const paneller = [...kok.querySelectorAll('[data-panel]')];
+    sekmeler.forEach((s) =>
+      s.addEventListener('click', () => {
+        sekmeler.forEach((t) => t.setAttribute('aria-selected', t === s ? 'true' : 'false'));
+        paneller.forEach((p) => (p.hidden = p.dataset.panel !== s.dataset.tab));
+        if (s.dataset.tab === 'dugme') dugmeCiz();
+      })
+    );
+
+    /* ---------- 1) camdan model: puan cetveli ---------- */
+    const CETVEL = [
+      { ad: 'Yaş', sec: [['50 altı', 0], ['50–64', 2], ['65–79', 4], ['80 ve üstü', 6]], ilk: 2 },
+      { ad: 'Dakikadaki solunum sayısı', sec: [['20 altı', 0], ['20–29', 2], ['30 ve üstü', 5]], ilk: 1 },
+      { ad: 'Kandaki üre', sec: [['Olağan', 0], ['Yüksek', 3]], ilk: 0 },
+      { ad: 'Bilinç bulanıklığı', sec: [['Yok', 0], ['Var', 4]], ilk: 0 },
+      { ad: 'Astım', sec: [['Yok', 0], ['Var', -3]], ilk: 1, tuhaf: true },
+    ];
+    const camKap = kok.querySelector('[data-cam-satirlar]');
+    const camSonuc = kok.querySelector('[data-cam-sonuc]');
+    const camDuzelt = kok.querySelector('[data-cam-duzelt]');
+    const camSecim = CETVEL.map((c) => c.ilk);
+    let astimDuzeltildi = false;
+    const ENB = 6;
+
+    camKap.innerHTML = CETVEL.map(
+      (c, i) =>
+        `<div class="so-cam-satir" data-i="${i}"><div class="so-cam-ad">${c.ad}</div><div class="so-cam-sec">${c.sec
+          .map((s, j) => `<button type="button" data-j="${j}">${s[0]}</button>`)
+          .join('')}</div><div class="so-cam-yol"><span class="so-cam-dolgu"></span><span class="so-cam-puan"></span></div></div>`
+    ).join('');
+
+    const camPuan = (i) => {
+      const c = CETVEL[i];
+      const p = c.sec[camSecim[i]][1];
+      return c.tuhaf && astimDuzeltildi ? 0 : p;
+    };
+
+    function camCiz() {
+      let toplam = 0;
+      [...camKap.children].forEach((el, i) => {
+        const p = camPuan(i);
+        toplam += p;
+        [...el.querySelectorAll('.so-cam-sec button')].forEach((b, j) => b.setAttribute('aria-pressed', j === camSecim[i] ? 'true' : 'false'));
+        const d = el.querySelector('.so-cam-dolgu');
+        const w = (Math.abs(p) / ENB) * 30;
+        d.style.width = w + '%';
+        d.style.left = (p < 0 ? 50 - w : 50) + '%';
+        d.toggleAttribute('data-eksi', p < 0);
+        el.querySelector('.so-cam-puan').textContent = (p > 0 ? '+' : p < 0 ? '−' : '') + Math.abs(p) + ' puan';
+        el.toggleAttribute('data-tuhaf', !!CETVEL[i].tuhaf && p < 0);
+      });
+      const risk = sig(-3.6 + 0.42 * toplam) * 100;
+      const karar = toplam <= 4 ? 'Cetvele göre evde tedavi düşünülebilir.' : toplam <= 8 ? 'Cetvele göre serviste izlem önerilir.' : 'Cetvele göre yakın izlem gerekir.';
+      let ek = '';
+      const astimVar = camSecim[4] === 1;
+      if (astimVar && !astimDuzeltildi) ek = ' Astım satırına bakın: Riski düşürüyor. Bunu görebildiniz, çünkü model camdan.';
+      if (astimVar && astimDuzeltildi) ek = ' Astım satırını sıfırladınız; hastanın toplamı üç puan arttı. Kara kutuda bu satırı ne görebilir ne düzeltebilirdiniz.';
+      camSonuc.innerHTML = `<b>Toplam ${toplam} puan</b>, tahmini ölüm riski yaklaşık %${Math.round(risk)}. ${karar}${ek}`;
+      camDuzelt.textContent = astimDuzeltildi ? 'Astım satırını geri al' : 'Astım satırını düzelt';
+    }
+    camKap.addEventListener('click', (e) => {
+      const b = e.target.closest('.so-cam-sec button');
+      if (!b) return;
+      camSecim[Number(b.closest('.so-cam-satir').dataset.i)] = Number(b.dataset.j);
+      camCiz();
+    });
+    camDuzelt.addEventListener('click', () => { astimDuzeltildi = !astimDuzeltildi; camCiz(); });
+    camCiz();
+
+    /* ---------- kurgusal hastalar ve elle yazılmış model (2. ve 3. sekme) ---------- */
+    function mulberry(a) {
+      return () => {
+        a |= 0; a = (a + 0x6d2b79f5) | 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+    const rs = mulberry(5430);
+    const normal = () => Math.sqrt(-2 * Math.log(1 - rs())) * Math.cos(2 * Math.PI * rs());
+    const kisit = (v, a, b) => Math.min(b, Math.max(a, v));
+
+    const OZ = [
+      { k: 'takip', ad: 'Takip süresi (gün)' },
+      { k: 'yas', ad: 'Yaş' },
+      { k: 'ef', ad: 'Kalbin pompa gücü' },
+      { k: 'kre', ad: 'Kreatinin' },
+      { k: 'ure', ad: 'Üre' },
+      { k: 'tans', ad: 'Tansiyon' },
+      { k: 'yatak', ad: 'Yatak numarası' },
+    ];
+    // temiz risk: yaş, pompa gücü, böbrek (kreatinin ve üre birlikte), tansiyon (pompa gücüne göre yön değiştirir)
+    const gercekZ = (h) =>
+      -0.75 + 0.05 * (h.yas - 65) - 0.065 * (h.ef - 38) + 0.55 * (h.kre - 1.4) + 0.022 * (h.ure - 55) +
+      (h.ef < 35 ? -0.045 : 0.03) * (h.tans - 125);
+    // model gerçeğe ek olarak yatak numarasına da biraz yaslanıyor: ezberlenmiş gürültü
+    const temizZ = (h) => gercekZ(h) + 0.012 * (h.yatak - 20);
+    const sizintiZ = (h) => 0.6 * temizZ(h) - 0.03 * (h.takip - 150);
+
+    const N = 400;
+    const HASTA = [];
+    for (let i = 0; i < N; i++) {
+      const h = {
+        yas: Math.round(kisit(65 + 12 * normal(), 40, 95)),
+        ef: Math.round(kisit(38 + 11 * normal(), 15, 65)),
+        kre: kisit(Math.exp(0.22 + 0.42 * normal()), 0.5, 6),
+        tans: Math.round(kisit(125 + 20 * normal(), 85, 190)),
+        yatak: 1 + Math.floor(rs() * 40),
+      };
+      h.ure = kisit(20 + 25 * h.kre + 9 * normal(), 10, 220);
+      h.y = rs() < sig(gercekZ(h)) ? 1 : 0;
+      h.takip = Math.round(h.y ? 8 + rs() * 150 : 70 + rs() * 215);
+      HASTA.push(h);
+    }
+
+    function auc(skor, y) {
+      const sira = skor.map((s, i) => [s, y[i]]).sort((a, b) => a[0] - b[0]);
+      let poz = 0, neg = 0, toplamSira = 0;
+      for (let i = 0; i < sira.length; ) {
+        let j = i;
+        while (j < sira.length && sira[j][0] === sira[i][0]) j++;
+        const ort = (i + j + 1) / 2;
+        for (let k = i; k < j; k++) { if (sira[k][1]) { toplamSira += ort; poz++; } else neg++; }
+        i = j;
+      }
+      return (toplamSira - (poz * (poz + 1)) / 2) / (poz * neg);
+    }
+    const Y = HASTA.map((h) => h.y);
+
+    /* ---------- 2) karıştır: permütasyon önemi ---------- */
+    const karKap = kok.querySelector('[data-kar-satirlar]');
+    const karMetin = kok.querySelector('[data-kar-metin]');
+    const karModelDugme = [...kok.querySelectorAll('[data-kar-model]')];
+    let karModel = 'sizinti';
+    const karSecili = new Set();
+    let karSira = {};
+
+    karKap.innerHTML = OZ.map(
+      (o) => `<button type="button" class="so-kar" data-k="${o.k}" aria-pressed="false"><span class="yol"><span class="dolgu"></span><span class="ad">${o.ad}</span></span><span class="dusus"></span></button>`
+    ).join('');
+    const karSatir = [...karKap.querySelectorAll('.so-kar')];
+
+    function yeniSira() {
+      const p = HASTA.map((_, i) => i);
+      for (let i = p.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [p[i], p[j]] = [p[j], p[i]]; }
+      return p;
+    }
+    const modelZ = () => (karModel === 'sizinti' ? sizintiZ : temizZ);
+    function skorla(karisik) {
+      const f = modelZ();
+      return HASTA.map((h, i) => {
+        if (!karisik.length) return f(h);
+        const g = { ...h };
+        karisik.forEach((k) => { g[k] = HASTA[karSira[k][i]][k]; });
+        return f(g);
+      });
+    }
+
+    function karCiz() {
+      const temel = auc(skorla([]), Y);
+      const tekDusus = {};
+      OZ.forEach((o) => { tekDusus[o.k] = temel - auc(skorla([o.k]), Y); });
+      const enb = Math.max(0.02, ...Object.values(tekDusus));
+      karSatir.forEach((el) => {
+        const k = el.dataset.k;
+        el.hidden = karModel === 'temiz' && k === 'takip';
+        const acik = karSecili.has(k);
+        el.setAttribute('aria-pressed', acik ? 'true' : 'false');
+        const dolgu = el.querySelector('.dolgu');
+        dolgu.style.width = acik ? Math.max(0, (tekDusus[k] / enb) * 100) + '%' : '0%';
+        dolgu.style.opacity = acik ? '1' : '0';
+        el.querySelector('.dusus').textContent = acik ? (tekDusus[k] < 0 ? '+' : '−') + tr(Math.abs(tekDusus[k]), 3) : '';
+      });
+      const liste = [...karSecili];
+      const simdi = auc(skorla(liste), Y);
+      let m = `<b>Hiçbir sütun karıştırılmadan AUC ${tr(temel)}.</b> `;
+      if (!liste.length) {
+        m += karModel === 'sizinti'
+          ? 'Kalp yetmezliği için fazla iyi bir sayı. Sütunlara tek tek dokunun ve modelin en çok hangisinde bocaladığına bakın.'
+          : 'Daha alçakgönüllü ve daha inandırıcı bir sayı. Şimdi sütunlara tek tek dokunun; ardından kreatinin ile üreyi birlikte karıştırın.';
+      } else {
+        const adlar = liste.map((k) => OZ.find((o) => o.k === k).ad.toLowerCase().replace(' (gün)', '')).join(', ');
+        m += `Karıştırılan: ${adlar}. Şimdiki AUC ${tr(simdi)}, düşüş ${tr(Math.max(0, temel - simdi), 3)}. `;
+        if (liste.length === 1) {
+          const k = liste[0];
+          if (k === 'takip') m += 'Tek bir sütun modelin neredeyse bütün gücünü taşıyor. Bu kadar baskın bir sütun gördüğünüzde ilk soru şudur: Bu bilgi tahmin anında elimde var mıydı?';
+          else if (k === 'yatak') m += 'Yatak numarasının hastalıkla ilgisi yok, düşüş de sıfır dolayında. "Yeniden karıştır" düğmesine birkaç kez basın: Sayı oynar, bazen eksiye bile geçer. Karıştırmanın kendi gürültüsü bu kadardır; bundan küçük farkları konuşmayın.';
+          else if (k === 'kre' || k === 'ure') m += 'Küçük bir düşüş. Ama acele etmeyin: Kreatinin ile üre aynı böbreği anlatır. Birini karıştırınca model öbürüne yaslanıyor olabilir; ikisine birlikte dokunun.';
+          else if (k === 'tans') m += 'Model tansiyona yaslanıyor. Hangi yönde yaslandığını bu sayı söylemez; onu üçüncü sekmede göreceğiz.';
+          else m += 'Sayı, modelin bu sütuna ne kadar yaslandığını söyler; sütunun hastalıkta ne kadar önemli olduğunu değil.';
+        } else if (liste.length === 2 && liste.includes('kre') && liste.includes('ure')) {
+          const toplam = Math.max(0, tekDusus.kre) + Math.max(0, tekDusus.ure);
+          m += temel - simdi > toplam
+            ? `İkisini ayrı ayrı karıştırdığınızda düşüşlerin toplamı ${tr(toplam, 3)} idi; birlikte karıştırınca daha büyük. Birbirine benzeyen sütunlar önemi aralarında paylaşır ve her biri tek başına olduğundan küçük görünür.`
+            : `Ayrı ayrı düşüşlerin toplamı ${tr(toplam, 3)} idi. Bu karıştırmada fark belirgin çıkmadı; "Yeniden karıştır" düğmesine birkaç kez basın. Çoğunda birlikte düşüş, toplamdan büyük olur.`;
+        } else {
+          m += 'Birden çok sütunu birlikte karıştırdınız; tablodaki çubuklar ise her sütunun tek başına düşüşünü gösteriyor.';
+        }
+      }
+      karMetin.innerHTML = m;
+    }
+    karKap.addEventListener('click', (e) => {
+      const b = e.target.closest('.so-kar');
+      if (!b) return;
+      const k = b.dataset.k;
+      karSecili.has(k) ? karSecili.delete(k) : karSecili.add(k);
+      karCiz();
+    });
+    function hepsiniKaristir() { OZ.forEach((o) => { karSira[o.k] = yeniSira(); }); }
+    kok.querySelector('[data-kar-yeniden]').addEventListener('click', () => { hepsiniKaristir(); karCiz(); });
+    kok.querySelector('[data-kar-sifirla]').addEventListener('click', () => { karSecili.clear(); karCiz(); });
+    karModelDugme.forEach((b) =>
+      b.addEventListener('click', () => {
+        karModel = b.dataset.karModel;
+        sec(karModelDugme, b);
+        karSecili.clear();
+        karCiz();
+      })
+    );
+    hepsiniKaristir();
+    karCiz();
+
+    /* ---------- 3) tek düğme: ICE ve kısmi bağımlılık ---------- */
+    const tuval = kok.querySelector('[data-dug-tuval]');
+    const dugMetin = kok.querySelector('[data-dug-metin]');
+    const dugOz = [...kok.querySelectorAll('[data-dug-oz]')];
+    const dugKatman = [...kok.querySelectorAll('[data-dug-katman]')];
+    const EKSEN = {
+      yas: { ad: 'Yaş', a: 40, b: 95, birim: '' },
+      ef: { ad: 'Kalbin pompa gücü (%)', a: 15, b: 65, birim: '' },
+      tans: { ad: 'Büyük tansiyon (mmHg)', a: 85, b: 190, birim: '' },
+    };
+    const DUG_METIN = {
+      yas: 'Bütün çizgiler aynı yöne gidiyor: Yaş arttıkça her hastada risk artıyor. Böyle olduğunda kalın çizgi, yani ortalama, dürüst bir özettir.',
+      ef: 'Kalp ne kadar güçlü pompalıyorsa risk o kadar düşük; çizgiler yine aynı yönde, yalnızca başladıkları yükseklik farklı. O yükseklik farkı hastanın öbür değerlerinden geliyor.',
+      tans: 'Kalın çizgi neredeyse düz: "Tansiyonun etkisi yok." Şimdi ince çizgilere bakın. Yarısı yokuş yukarı, yarısı yokuş aşağı gidiyor. Çizgileri pompa gücüne göre boyayın ve kimin hangi yöne gittiğini görün.',
+    };
+    let dOz = 'yas';
+    const dKat = { hasta: true, ort: true, renk: false };
+    const SECILI = HASTA.filter((_, i) => i % 10 === 0);
+
+    function dugmeCiz() {
+      const dpr = window.devicePixelRatio || 1;
+      const W = tuval.clientWidth;
+      const H = tuval.clientHeight;
+      if (!W || !H) return;
+      tuval.width = Math.round(W * dpr);
+      tuval.height = Math.round(H * dpr);
+      const c = tuval.getContext('2d');
+      c.setTransform(dpr, 0, 0, dpr, 0, 0);
+      c.clearRect(0, 0, W, H);
+      const murekkep = renk('--color-ink', '#111827');
+      const soluk = renk('--color-ink-3', '#6b7280');
+      const cizgi = renk('--color-line-2', '#d1d5db');
+      const marka = renk('--color-brand', '#0f766e');
+      const vurgu = '#ea580c'; // turuncu: kalbi zayıf pompalayan hastalar
+      const e = EKSEN[dOz];
+      const sol = 40, sag = 12, ust = 12, alt = 40;
+      const gx = (v) => sol + ((v - e.a) / (e.b - e.a)) * (W - sol - sag);
+      const gy = (p) => ust + (1 - p) * (H - ust - alt);
+
+      c.font = '11px ui-monospace, monospace';
+      c.fillStyle = soluk;
+      c.strokeStyle = cizgi;
+      c.lineWidth = 1;
+      [0, 0.25, 0.5, 0.75, 1].forEach((p) => {
+        c.beginPath(); c.moveTo(sol, gy(p)); c.lineTo(W - sag, gy(p)); c.stroke();
+        c.textAlign = 'right'; c.textBaseline = 'middle';
+        c.fillText('%' + Math.round(p * 100), sol - 6, gy(p));
+      });
+      c.textAlign = 'center'; c.textBaseline = 'top';
+      for (let k = 0; k <= 4; k++) {
+        const v = e.a + ((e.b - e.a) * k) / 4;
+        c.fillText(String(Math.round(v)), gx(v), H - alt + 12);
+      }
+      c.fillText(e.ad, sol + (W - sol - sag) / 2, H - 14);
+
+      // gerçek hastaların bulunduğu yerler (alt kenardaki çentikler)
+      c.strokeStyle = soluk; c.globalAlpha = 0.45;
+      HASTA.forEach((h) => { const x = gx(h[dOz]); c.beginPath(); c.moveTo(x, H - alt + 2); c.lineTo(x, H - alt + 8); c.stroke(); });
+      c.globalAlpha = 1;
+
+      const ADIM = 40;
+      const xs = Array.from({ length: ADIM + 1 }, (_, k) => e.a + ((e.b - e.a) * k) / ADIM);
+      const ort = xs.map(() => 0);
+      const egriler = SECILI.map((h) =>
+        xs.map((x, k) => { const p = sig(temizZ({ ...h, [dOz]: x })); ort[k] += p / SECILI.length; return p; })
+      );
+      if (dKat.hasta) {
+        egriler.forEach((eg, i) => {
+          const h = SECILI[i];
+          c.strokeStyle = dKat.renk ? (h.ef < 35 ? vurgu : marka) : soluk;
+          c.globalAlpha = dKat.renk ? 0.6 : 0.4;
+          c.lineWidth = 1.2;
+          c.beginPath();
+          eg.forEach((p, k) => (k ? c.lineTo(gx(xs[k]), gy(p)) : c.moveTo(gx(xs[k]), gy(p))));
+          c.stroke();
+          // hastanın gerçek değeri
+          c.globalAlpha = dKat.renk ? 0.9 : 0.6;
+          c.fillStyle = c.strokeStyle;
+          c.beginPath(); c.arc(gx(h[dOz]), gy(sig(temizZ(h))), 2.2, 0, Math.PI * 2); c.fill();
+        });
+        c.globalAlpha = 1;
+      }
+      if (dKat.ort) {
+        c.strokeStyle = murekkep; c.lineWidth = 3;
+        c.beginPath();
+        ort.forEach((p, k) => (k ? c.lineTo(gx(xs[k]), gy(p)) : c.moveTo(gx(xs[k]), gy(p))));
+        c.stroke();
+      }
+      let m = DUG_METIN[dOz];
+      if (dOz === 'tans' && dKat.renk) m = 'Turuncu çizgiler kalbi zayıf pompalayan hastalar: Onlarda tansiyon düştükçe risk artıyor. Öbürlerinde tersine. İki grup birbirini götürdüğü için ortalama düz çıkıyordu. Ortalama hiçbir hastayı anlatmıyor.';
+      if (!dKat.hasta && dKat.ort) m += ' Şu anda yalnızca ortalamayı görüyorsunuz; makalelerde çoğu zaman yalnızca bu çizgi basılır.';
+      m += ' Alt kenardaki çentikler gerçek hastaların durduğu yerlerdir; çentiklerin seyrekleştiği uçlarda model hiç görmediği hastalar hakkında konuşuyor.';
+      dugMetin.textContent = m;
+    }
+    dugOz.forEach((b) => b.addEventListener('click', () => { dOz = b.dataset.dugOz; sec(dugOz, b); dugmeCiz(); }));
+    dugKatman.forEach((b) =>
+      b.addEventListener('click', () => {
+        const k = b.dataset.dugKatman;
+        dKat[k] = !dKat[k];
+        if (!dKat.hasta && !dKat.ort) dKat[k === 'hasta' ? 'ort' : 'hasta'] = true;
+        dugKatman.forEach((d) => d.setAttribute('aria-pressed', dKat[d.dataset.dugKatman] ? 'true' : 'false'));
+        dugmeCiz();
+      })
+    );
+    window.addEventListener('resize', dugmeCiz);
+    new MutationObserver(dugmeCiz).observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'data-theme'] });
+    dugmeCiz();
+  }
+</script>

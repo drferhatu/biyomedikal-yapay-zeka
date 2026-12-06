@@ -1,0 +1,276 @@
+---
+week: 12
+title: "Konuşmayan Uzman: Modele Neden Diye Sormak"
+topic: "Açıklanabilir yapay zeka (XAI) I: yorumlanabilirlik kavramı, içsel yorumlanabilirlik ve post-hoc yöntemler (permütasyon önemi, PDP/ICE)"
+description: "Servise tahminleri çoğu zaman tutan ama tek kelime konuşmayan bir uzman geldi. Ona üç yoldan soru soruyoruz: Yerine her adımı görünen bir puan cetveli koymak, dosyadan bir sütunu karıştırıp bocalamasını izlemek ve tek bir değeri değiştirip aynı hastayı yeniden sormak. Arada bankaların red mektuplarına ve veri bilimcilerin pazartesi toplantılarına uğruyoruz. Telefonda çalışan sorgu odasıyla."
+module: m5
+exam: false
+status: hazir
+changeNote: ""
+tags:
+  - "açıklanabilir yapay zeka"
+  - "XAI"
+  - "yorumlanabilirlik"
+  - "puan cetveli"
+  - "GAM"
+  - "EBM"
+  - "permütasyon önemi"
+  - "PDP"
+  - "ICE"
+  - "sızıntı"
+  - "model denetimi"
+objectives:
+  - "Kendi başına okunabilen bir model ile sonradan açıklanan bir kara kutu arasındaki farkı günlük bir örnekle anlatır."
+  - "Toplamsal bir modeli puan cetveli gibi okur; tuhaf bir satırı fark eder ve neden tehlikeli olduğunu söyler."
+  - "Bir sütunu karıştırarak modelin o sütuna ne kadar yaslandığını ölçer; baskın, ilişkili ve gürültü sütunlarını ayırt eder."
+  - "Tek bir değeri değiştirerek her hasta için risk eğrisi çizer; ortalama eğrinin neyi gizleyebileceğini gösterir."
+  - "Bir açıklamanın modeli anlattığını, hastalığın nedenini anlatmadığını gerekçelendirir; sahada açıklamayı kimin ne için istediğini sayar."
+methods:
+  - "Puan cetvelleri ve toplamsal modeller (GAM, EBM)"
+  - "Permütasyon önemi"
+  - "Bireysel koşullu beklenti (ICE)"
+  - "Kısmi bağımlılık (PDP)"
+tools:
+  - "scikit-learn (inspection)"
+  - "interpret (EBM)"
+  - "matplotlib"
+datasets:
+  - name: "UCI Heart Failure Clinical Records"
+    url: "https://archive.ics.uci.edu/dataset/519/heart+failure+clinical+records"
+    note: "İsteğe bağlı kod görevi için."
+  - name: "Kendi proje veriniz"
+    note: "Bu haftanın asıl verisi."
+resources:
+  - title: "Caruana R ve ark. Intelligible models for healthcare: predicting pneumonia risk and hospital 30-day readmission. KDD 2015."
+    url: "https://doi.org/10.1145/2783258.2788613"
+    kind: makale
+    note: "Haftanın hikâyesindeki astım kuralı."
+  - title: "Molnar C. Interpretable Machine Learning."
+    url: "https://christophm.github.io/interpretable-ml-book/"
+    kind: kitap
+    note: "Ana kaynak; ücretsiz okunur."
+  - title: "Rudin C. Stop explaining black box machine learning models for high stakes decisions and use interpretable models instead. Nat Mach Intell 2019."
+    url: "https://arxiv.org/abs/1811.10154"
+    kind: makale
+    note: "Camdan modelin savunması."
+  - title: "Bhatt U ve ark. Explainable Machine Learning in Deployment. FAT* 2020."
+    url: "https://arxiv.org/abs/1909.06342"
+    kind: makale
+    note: "Sahada açıklamayı gerçekte kim kullanıyor?"
+  - title: "Goldstein A ve ark. Peeking Inside the Black Box: Visualizing Statistical Learning with Plots of Individual Conditional Expectation. 2015."
+    url: "https://arxiv.org/abs/1309.6392"
+    kind: makale
+    note: "Her hastaya bir çizgi fikri."
+  - title: "Nori H ve ark. InterpretML: A Unified Framework for Machine Learning Interpretability. 2019."
+    url: "https://arxiv.org/abs/1909.09223"
+    kind: makale
+    note: "EBM'i içeren açık kaynak kitaplık."
+  - title: "scikit-learn kullanım kılavuzu: Permutation feature importance."
+    url: "https://scikit-learn.org/stable/modules/permutation_importance.html"
+    kind: dokuman
+---
+
+import SorguOdasi from '@/components/SorguOdasi.astro';
+
+## Ön Okuma ve Hazırlık
+
+Okuma yok, iki küçük hatırlama var.
+
+Birincisi: Bir bankadan, bir sigorta şirketinden ya da bir uygulamadan "başvurunuz uygun bulunmadı" cevabını aldığınız bir anı düşünün. Neden diye sordunuz mu? Size bir cevap verildi mi, verildiyse o cevapla bir şey yapabildiniz mi?
+
+İkincisi: En sevdiğiniz yemeği düşünün. Tarifteki malzemelerden hangisini yanlış koysanız yemek yenmez olur, hangisini yanlış koysanız kimse fark etmez? Bugün bir modele tam olarak bu soruyu soracağız.
+
+> [!not] Dersin akışı
+> Bugün servise yeni gelmiş, tahminleri çoğu zaman tutan ama hiç konuşmayan bir uzmanı sorguya çekeceğiz. Elimizde üç soru var; her biri bir yöntem öğretiyor.
+>
+> 13.15 haftanın hikâyesi (10 dk). 13.25 konuşmayan uzman ve kalemleri yazmayan fiş (10 dk). 13.35 birinci soru, camdan model (30 dk). 14.05 sahada açıklamayı kim ister (20 dk). 14.25 ara. 14.40 ikinci soru, sütunu karıştır (30 dk). 15.10 üçüncü soru, tek düğmeyi çevir (25 dk). 15.35 açıklamanın üç tuzağı (15 dk). 15.50 projenize taşıyın (10 dk).
+
+## Haftanın Hikâyesi: En İyi Modeli Çöpe Atan Ekip
+
+1990'ların ortası, Pittsburgh. Bir araştırma ekibi basit görünen bir soruyla uğraşıyor: Acile zatürreyle gelen hastalardan hangisi hastaneye yatırılmalı, hangisi antibiyotiğiyle eve gönderilebilir? Ellerinde on dört bin dolayında hastanın kaydı var. Fikir şu: Ölüm riski düşük çıkanı evine gönder, yatağı riski yüksek olana ayır.
+
+Ekip aynı veriyle bir sürü yöntem deniyor. Yarışı açık farkla bir sinir ağı kazanıyor. O ağı eğiten kişi, Rich Caruana adında genç bir doktora öğrencisi.
+
+Aynı ekipte bir başka araştırmacı, veriden okunabilir kurallar çıkaran bir yöntemle çalışıyor. Bir gün çıkan kuralların arasında şunu görüyor: "Hastanın astımı varsa ölüm riski düşüktür."
+
+Hekimler önce gülüyor, sonra ciddileşiyor. Astım, zatürrede riski artırır; bunu her asistan bilir. Ama kural veride gerçekten var ve bir nedeni var: O hastanelerde astımı olan zatürre hastası bekletilmeden en sıkı izlenen yere alınıyor, en hızlı ve en yoğun tedaviyi görüyordu. O kadar iyi bakılıyorlardı ki ölüm oranları sahiden daha düşüktü. Veri yalan söylemiyordu. Yalnızca hastalığı değil, hastanenin o hastaya nasıl davrandığını kaydetmişti.
+
+Şimdi bu modelin ne işe kullanılacağını hatırlayın: Riski düşük çıkanı eve göndermek için. Model astımlı hastaya "düşük risk" diyecek, hasta eve gidecek ve onu hayatta tutan o özenli bakımı hiç görmeyecekti.
+
+Kural listesinde bu satır görülebiliyordu; biri okudu, kaşını kaldırdı, sildi. Peki ya sinir ağı? Aynı veriden öğrenmişti, aynı şeyi öğrenmiş olması neredeyse kesindi. Ama içinde okunacak bir satır yoktu. Daha kötüsü, astım yalnızca şans eseri fark edilmişti. Ağın içinde buna benzer, kimsenin aklına gelmeyen kaç kural daha vardı?
+
+Ekip kararını verdi: En iyi skoru alan model kullanılmayacak. Onun yerine, daha düşük skorlu ama her satırı okunabilen sade bir model seçildi. Caruana kendi eğittiği ağın rafa kalkmasını izledi ve sonraki yirmi yılını şu soruya verdi: Hem sinir ağı kadar iyi tahmin eden hem de satır satır okunabilen bir model kurulamaz mı? 2015'te aynı zatürre verisine böyle bir modelle geri döndü. Astım kuralı yine oradaydı, bu kez grafikte açıkça görünüyordu; yanında aynı türden iki sürpriz daha vardı: Göğüs ağrısı ve kalp hastalığı da riski düşürüyor görünüyordu, aynı nedenle.
+
+Aklınızda iki şey kalsın. Birincisi, model yanlış bir şey öğrenmedi; veride ne varsa onu öğrendi. Sorun, bunu göremememizdi. İkincisi, bugün öğreneceğimiz her yöntem tek bir işe yarar: O satırı, hasta eve gönderilmeden önce görmek.
+
+## Sorgu Odası
+
+Aşağıdaki kutu telefonunuzda çalışır. Üç sekmesi bugünkü üç soruya karşılık geliyor; notlarda sırası geldikçe açacağız.
+
+<SorguOdasi />
+
+## Ders Notları
+
+### Konuşmayan uzman ve kalemleri yazmayan fiş
+
+Servisinize yeni bir uzman geldiğini düşünün. Dosyaya bakıyor, "bu hasta riskli" diyor ve çoğu zaman haklı çıkıyor. Tek kusuru var: Hiç konuşmuyor. "Neden?" diye sorduğunuzda yüzünüze bakıyor ve aynı cümleyi tekrarlıyor: "Bu hasta riskli."
+
+Bir süre idare edersiniz. Sonra bir gün, size hiç de riskli görünmeyen bir hasta için "riskli" der. Ona mı güveneceksiniz, kendinize mi? Bilemezsiniz, çünkü neye baktığını bilmiyorsunuz. Belki sizin kaçırdığınız bir şeyi gördü. Belki de dosyanın köşesindeki yatak numarasına bakıyor.
+
+8. haftadan beri kurduğumuz modeller bu uzmandır. Dört haftadır onlara tek bir soru sorduk: Ne kadar isabetlisin? Bugün ikinci soruyu soruyoruz: Neye bakarak?
+
+Bunu market fişiyle düşünün. İki fiş var. Birincisinde kalemler alt alta yazıyor: Ekmek 15, peynir 180, deterjan 220, toplam 415. İkincisinde yalnızca tek satır var: Toplam 415. İkisi de doğru olabilir. Ama yalnızca birincisinde kasiyerin peyniri iki kez okuttuğunu fark edebilirsiniz.
+
+Bugünkü üç soru şunlar. Birincisi en dolaysız olanı: Konuşmayan uzmanı işe hiç almasak, yerine fişi kalem kalem yazan birini koysak? İkincisi ve üçüncüsü, uzmanı çoktan işe aldıysak yapabileceklerimiz: Dosyadan bir bilgiyi bozup bocalamasını izlemek ve tek bir değeri değiştirip aynı hastayı yeniden sormak.
+
+İlk yola **içsel yorumlanabilirlik** denir: Model kendi başına okunur. Öbür ikisine **sonradan açıklama** denir: Model kapalı kalır, biz dışarıdan yoklarız.
+
+### Birinci soru: Uzman yerine cetvel kullansak?
+
+Dünyadaki en başarılı tıbbi modellerden biri 1952'de bir anestezi uzmanı tarafından, anlatıldığına göre bir kahvaltı masasında kâğıda yazıldı. Virginia Apgar, doğumdan bir dakika sonra bebeğe bakılacak beş şey belirledi: Rengi, nabzı, uyarana tepkisi, kas gerginliği, solunumu. Her birine sıfır, bir ya da iki puan. Toplam on üzerinden. Bugün dünyada doğan hemen her bebeğe ilk dakikasında bu model uygulanıyor. Eğitim verisi, ekran kartı, kitaplık yok. Ebe modelin tamamını aklında taşıyor ve bebek yedi aldıysa hangi iki satırdan puan kırıldığını o anda söyleyebiliyor.
+
+Kutuda "Camdan model" sekmesini açın. Karşınızda haftanın hikâyesindeki soru için aynı türden bir cetvel var: Zatürreyle gelen hasta. Beş satır, her satırda bir seçim. Yaşı değiştirin, solunum sayısını artırın. Her satırın yanındaki çubuk, o satırın toplama kaç puan eklediğini gösteriyor. Altta toplam ve ona karşılık gelen risk var. Gizli hiçbir şey yok: Toplam, satırların toplamıdır. Buna **toplamsal model** denir.
+
+Şimdi en alttaki satıra bakın. Astım "var" seçiliyken çubuk sola gidiyor: Eksi üç puan. Model astımlı hastanın riskini düşürüyor. Hikâyedeki kuralın ta kendisi. Bunu fark etmeniz kaç saniye sürdü?
+
+"Astım satırını düzelt" düğmesine basın. Satır sıfırlandı, hastanın toplamı üç puan arttı, belki karar da değişti. Camdan modelin ikinci gücü budur: Yanlışı yalnızca görmezsiniz, düzeltirsiniz. Kara kutuda "astımla ilgili öğrendiğini unut" diyebileceğiniz bir düğme yoktur.
+
+> [!ornek] Günlük hayattan
+> Ehliyet sınavındaki direksiyon değerlendirme formunu düşünün. Kemer takmadı, eksi şu kadar. Sinyal vermedi, eksi şu kadar. Kaldınız ve neden kaldığınızı tam olarak biliyorsunuz; isterseniz itiraz da edebilirsiniz. Şimdi aynı sınavı, sizi beş dakika izleyip yalnızca "kaldı" diyen birinin yaptığını düşünün. O kişi daha isabetli bile olabilir. Yine de hangisine razı olursunuz?
+
+Hemen şu itiraz gelir: Cetvel güzel de kaba. Yaşı dört dilime bölmek, 64 ile 65 arasına duvar örmek demek. Gerçek dünya bu kadar köşeli değil.
+
+Doğru, ve Caruana'nın yirmi yıl uğraştığı şey buydu. Çıkış yolu şu fikir: Her satır bir puan tablosu olmak zorunda değil, bir eğri olabilir. Yaşın riske katkısı kırktan doksana düzgün bir çizgiyle çıksın; kreatininin katkısı kendi eğrisiyle. Model yine satırların toplamı, ama artık her satır veriden öğrenilmiş bir eğri. Buna **genelleştirilmiş toplamsal model**, kısaca GAM denir. Eğrileri bugünün güçlü yöntemleriyle öğrenen sürümünün adı **EBM**'dir ve açık kaynak bir kitaplıkta hazır durur.
+
+İkinci itiraz: Peki skor? Okunabilirlik için ne kadar isabetten vazgeçiyoruz?
+
+Tablo verisinde çoğu zaman çok az ya da hiç. Bu, alanın en yaygın yanlış inanışlarından biridir: "Model ne kadar karmaşıksa o kadar iyidir, okunabilirlik isabetle ödenir." Görüntüde ve metinde bu büyük ölçüde doğrudur; geçen iki haftanın ağlarını cetvele sığdıramazsınız. Ama elinizde yaş, tahlil ve tanı sütunlarından oluşan birkaç bin satırlık bir tablo varsa, yani bu sınıftaki projelerin çoğundaki durum buysa, iyi kurulmuş bir toplamsal model ağaç topluluklarının çok yakınına gelir. Cynthia Rudin bu yüzden sert bir cümle kurar: İnsan hayatını etkileyen kararlarda kara kutuyu açıklamaya çalışmayı bırakın, baştan okunabilir model kurun.
+
+Bu cümleye katılmak zorunda değilsiniz. Ama projenizde en az bir kez denemek zorundasınız: Okunabilir model ile kara kutunuz arasındaki fark, güven aralığınızın içinde kalıyor mu? Kalıyorsa hangisini seçeceğinizi artık biliyorsunuz.
+
+### Sahada açıklamayı kim ister?
+
+Derste çoğu zaman "açıklama hekim içindir" denir. Sahada durum daha kalabalık. Bir açıklamanın en az dört ayrı müşterisi vardır ve her biri başka bir şey ister.
+
+**Birinci müşteri modeli kuranın kendisidir.** 2020'de yayımlanan bir çalışmada araştırmacılar otuz kadar kurumda bu yöntemleri gerçekten kullanan insanlarla konuştular ve beklenmedik bir şey buldular: Açıklamaların büyük çoğunluğu son kullanıcıya hiç ulaşmıyordu. Onları kullanan, modeli kuran mühendisti; amaç da hata ayıklamaktı. Bir veri bilimcinin haftası çoğu zaman şöyle başlar: Pazartesi sabahı model inceleme toplantısı. Ekrana ilk gelen şey skor değil, "model en çok hangi sütunlara yaslanıyor" grafiğidir. Listenin tepesinde beklenmedik bir sütun varsa toplantı orada durur. Vize sunumlarında gördüğümüz takip süresi sütununu hatırlayın. O sütunu yakalamanın en hızlı yolu bugünkü ikinci sorudur.
+
+**İkinci müşteri karardan etkilenen kişidir.** Bankacılık bu işi sağlıktan onlarca yıl önce çözmek zorunda kaldı. Birçok ülkede kredi başvurunuz reddedilirse banka size nedenini söylemekle yükümlüdür: "Gelirinize göre borcunuz yüksek", "kredi geçmişiniz kısa". Bu yüzden bankalar bugün bile çoğu kredi kararını puan cetvelleriyle verir. Daha güçlü yöntemleri bilmedikleri için değil; red mektubuna yazacak bir cümleye ihtiyaçları olduğu için. Türkiye'de de Kişisel Verilerin Korunması Kanunu size, yalnızca otomatik sistemlerle yapılan bir analiz sonucunda aleyhinize çıkan bir sonuca itiraz etme hakkı verir. İtiraz edebilmek için önce neye itiraz ettiğinizi bilmeniz gerekir.
+
+**Üçüncü müşteri denetçidir.** Bankalarda modeli kuran ekip ile onu onaylayan ekip ayrıdır; ikincisinin işi birincisinin modelini bozmaya çalışmaktır. Tıbbi cihaz olarak onaylanacak bir yazılımda, Avrupa'nın yapay zekâ yasasının yüksek riskli saydığı bir sistemde de aynı soru sorulur: Bu model kararını neye dayandırıyor, bunu belgeleyebilir misiniz? "Skorumuz yüksek" bu sorunun cevabı değildir.
+
+**Dördüncü müşteri modeli kullanarak iş yapan kişidir.** Bir telekom şirketinde müşteri kaybı modeli "bu abone gidecek" der. Çağrı merkezindeki çalışan için bu cümle tek başına işe yaramaz. "Gidecek, çünkü son üç faturası tarifesinin iki katı geldi" derse ne teklif edeceğini bilir. Bir bankanın sahtecilik biriminde alarm ekrana nedeniyle birlikte düşer: "Kart on dakika içinde iki ayrı ülkede kullanıldı." Hekim de bu müşteridir: "Risk yüksek" değil, "risk yüksek, çünkü kreatinin üç günde ikiye katlandı."
+
+> [!nerede] Sahada
+> Canlıdaki bir modeli izleyen ekipler yalnızca skoru değil, bugün öğreneceğimiz önem sıralamasını da haftadan haftaya izler. Geçen ay modelin en çok yaslandığı sütun bu ay beşinci sıraya düştüyse veride bir şey değişmiştir: Bir cihaz yenilenmiş, bir form alanı zorunlu olmaktan çıkmış, bir laboratuvar birim değiştirmiştir. Skor henüz düşmemiş olabilir; sıralama haberi önce verir. Bunu 14. haftada yeniden konuşacağız.
+
+Dört müşterinin dördü de aynı açıklamayı istemez. Mühendis bütün modelin genel resmini ister. Kredisi reddedilen kişi yalnızca kendi dosyasını. Bugün genel resme bakıyoruz; tek hastanın açıklaması gelecek haftanın konusu.
+
+### İkinci soru: Dosyadan bir bilgiyi bozsam bocalar mı?
+
+Uzmanı çoktan işe aldık ve konuşturamıyoruz. O zaman onu deneyle yoklayacağız.
+
+Fikir çocukça basit ve 2001'den beri kullanılıyor. Hasta tablonuzu alın. Tek bir sütunu, diyelim yaşı seçin ve o sütundaki değerleri hastalar arasında rastgele dağıtın. Yaşlar hâlâ gerçek yaşlar, ama artık yanlış kişilerin yanında duruyor: Yetmiş iki yaşındaki hastanın satırında otuz dört yazıyor. Öbür sütunlara dokunmayın. Modeli yeniden eğitmeyin. Aynı modele bu bozuk tabloyu verin ve skoruna bakın.
+
+Skor çöktüyse model yaşa yaslanıyordu. Skor kıpırdamadıysa model yaşa zaten bakmıyordu. Düşüşün büyüklüğüne **permütasyon önemi** denir.
+
+Neden sütunu silmiyoruz da karıştırıyoruz? Çünkü model o sütunda bir değer bekler; boş bırakamazsınız. Karıştırmak, sütunu yerinde tutup hastayla bağını koparmanın en temiz yoludur.
+
+> [!ornek] Günlük hayattan
+> Bir orkestrada kemancıların önündeki notaları toplayıp başka bir eserin notalarıyla değiştirin. Çalmaya devam ediyorlar, kimse susmadı, ama artık yanlış şeyi çalıyorlar. Müzik dağıldıysa kemanlar o eserin taşıyıcısıydı. Aynı şeyi üçgen çalan kişiye yapın: Salonda kimse fark etmez.
+
+Kutuda "Karıştır" sekmesini açın. Kalp yetmezliğiyle izlenen dört yüz kurgusal hasta ve bir model var. Hiçbir şeye dokunmadan önce üstteki sayıya bakın: AUC 0,92. Kalp yetmezliğinde ölümü bu kadar iyi öngören bir model görünce sevinmeden önce şüphelenmeyi artık öğrendiniz.
+
+**Önce en üstteki sütuna dokunun: Takip süresi.** Skor 0,92'den 0,60 dolayına çakılıyor. Öbür sütunların hiçbiri bunun onda birini yapmıyor. Tek bir sütun modelin neredeyse bütün gücünü taşıyorsa, bu çoğu zaman o sütunun çok değerli olduğunu göstermez; cevabın o sütunun içine saklandığını gösterir. Erken ölen hastanın takip süresi kısadır. Model hastalığı değil, sonucu okuyor. Buna 3. haftadan beri **sızıntı** diyoruz ve onu yakalamanın en ucuz yolu budur: Bir kez karıştır, grafiğe bak.
+
+Bir şeye daha dikkat edin: Sızıntı içerideyken öbür sütunların düşüşleri çok küçük. Pompa gücü bile 0,05 dolayında. Sızıntı yalnızca skoru şişirmez, modelin geri kalan her şeye olan ilgisini de söndürür.
+
+**Şimdi üstten "Takip süresi çıkarıldı" modeline geçin.** Skor 0,83'e indi; daha alçakgönüllü ve daha inandırıcı. Sütunlara tek tek dokunun. Bu kez sıralama bir hekimin bekleyeceği gibi: En büyük düşüş kalbin pompa gücünde, ardından tansiyon ve yaş geliyor.
+
+**Kreatinine dokunun.** Düşüş küçük, 0,02 ya da 0,03. Geri koyun, üreye dokunun: Yine o kadar. Buradan "böbrek pek önemli değilmiş" sonucunu çıkarmak üzeresiniz. Durun ve ikisine birlikte dokunun. Düşüş 0,07 dolayına çıkıyor; ikisinin ayrı ayrı toplamından büyük.
+
+Ne oldu? Kreatinin ile üre aynı böbreği anlatan iki ölçümdür ve birlikte hareket eder. Birini karıştırdığınızda model öbürüne yaslanıp idare etti. Birbirine benzeyen sütunlar önemi aralarında bölüşür ve her biri tek başına olduğundan küçük görünür. Elinizde boy ile kilo, büyük tansiyon ile küçük tansiyon, aynı tahlilin iki ayrı günü gibi çiftler varsa önem grafiğinizi sütun sütun değil, aile aile okuyun.
+
+**Son olarak yatak numarasına dokunun.** Hastalıkla hiçbir ilgisi yok; düşüş de sıfır dolayında. "Yeniden karıştır" düğmesine birkaç kez basın. Sayı oynuyor, bazen eksiye bile geçiyor: Karıştırınca skor azıcık iyileşmiş görünüyor. Bu, yöntemin kendi gürültüsüdür ve size bir ölçü verir. Bir sütunun önemi, yatak numarasınınkinden belirgin biçimde büyük değilse o sütun hakkında konuşmayın. Kendi projenizde de aynısını yapın: Her sütunu bir kez değil, on kez karıştırın ve ortalamasıyla birlikte yayılımını da yazın.
+
+Bu sorunun iki sınırını bilerek bitirelim. Birincisi, sayı size "ne kadar" der, "hangi yönde" demez. Model tansiyona yaslanıyor; iyi de, yüksek tansiyonu mu tehlikeli buluyor, düşüğü mü? İkincisi, sayı modelin o sütuna ne kadar yaslandığını ölçer, o sütunun hastalıkta ne kadar önemli olduğunu değil. Sızıntılı modelde pompa gücünün önemi düşük çıktı; kalp aynı kalpti.
+
+### Üçüncü soru: Tek bir değeri değiştirsem ne der?
+
+Yön sorusunun cevabı için göz doktoruna gidelim. Koltuğa oturursunuz, önünüze bir çerçeve gelir ve doktor tek bir camı değiştirir: "Bu mu daha net, bu mu?" Başka hiçbir şey değişmez; aynı göz, aynı tabela, aynı ışık. Yalnızca bir cam.
+
+Modele de aynısını yapabiliriz. Bir hastayı alın. Yaşını kırk yapın, modele sorun. Kırk beş yapın, yeniden sorun. Doksan beşe kadar gidin. Öbür bütün değerleri o hastanın kendi değerleri olarak kalsın. Elinizde bir çizgi olur: Bu hastanın yaşı değişseydi model ne derdi? Buna **bireysel koşullu beklenti** denir; herkes kısaca ICE der.
+
+"Tek düğme" sekmesini açın. Kırk hasta seçtik, her biri bir ince çizgi. Çizgilerin üstündeki noktalar hastaların gerçek değerleri.
+
+**Yaş seçiliyken bakın.** Bütün çizgiler aynı yöne, yukarı gidiyor. Kimi alçaktan başlıyor kimi yüksekten; o fark hastanın öbür değerlerinden geliyor. Ortadaki kalın çizgi kırk çizginin ortalaması; adı **kısmi bağımlılık** eğrisi, kısaca PDP. Makalelerde çoğu zaman yalnızca bu kalın çizgi basılır. Burada sorun yok: Herkes aynı yöne gittiği için ortalama dürüst bir özet.
+
+**Kalbin pompa gücüne geçin.** Yön tersine döndü ama hikâye aynı: Çizgiler birlikte iniyor.
+
+**Şimdi tansiyona geçin ve önce yalnızca kalın çizgiye bakın.** Neredeyse düz. Bu grafiği bir makalede görseniz altına şunu yazardınız: "Model tansiyonu dikkate almıyor." Ama az önce ikinci soruda tansiyonu karıştırdığımızda skor 0,10 dolayında düşmüştü. Model tansiyona epey yaslanıyor. İki grafikten biri yalan mı söylüyor?
+
+İnce çizgilere bakın. Yarısı yokuş yukarı, yarısı yokuş aşağı gidiyor. "Pompa gücüne göre boya" düğmesine basın. Turuncu çizgiler kalbi zayıf pompalayan hastalar: Onlarda tansiyon düştükçe risk tırmanıyor, çünkü zayıf bir kalpte düşük tansiyon, kalbin artık kanı itemediğinin işaretidir. Öbür hastalarda tersine, yüksek tansiyon risktir. İki grup birbirini götürüyor ve ortalama düz çıkıyor.
+
+> [!ornek] Günlük hayattan
+> Bir ülkede ailelerin ortalama çocuk sayısı 2,3 çıkar. 2,3 çocuklu tek bir aile yoktur. Bir ayağınız kaynar suda, öbürü buzda duruyorsa ortalama sıcaklığınız gayet iyidir. Ortalama eğri de böyledir: Bazen kimseyi anlatmaz.
+
+Buradan pratik bir kural çıkar ve sizden projenizde bunu bekliyorum: Kalın çizgiyi tek başına basmayın. İnce çizgileri arkasına koyun. Çizgiler birbirine paralelse ortalamaya güvenin. Kesişiyorlarsa ortada birbirini etkileyen iki sütun vardır ve asıl bulgunuz odur.
+
+**Son olarak grafiğin alt kenarındaki çentiklere bakın.** Her çentik gerçek bir hastanın durduğu yer. Ortada sık, uçlarda seyrek. Çizgiler ise grafiğin bir ucundan öbürüne kesintisiz uzanıyor. Tansiyonu 190 olan hasta neredeyse yok, ama model o bölge için de bir şey söylüyor. Daha kötüsü de olur: Tek bir değeri çevirirken hiç var olmamış hastalar üretirsiniz. On sekiz yaşındaki bir hastanın yaşını seksene çekip öbür her şeyi aynı bıraktığınızda, seksen yaşında ama on sekizlik böbreklere sahip bir insan yaratmış olursunuz. Model onun hakkında da bir sayı verir. O sayının arkasında tek bir gerçek hasta yoktur. Çentiklerin seyrekleştiği yerde eğriyi okumayı bırakın. Bu sorunu azaltan bir yöntem daha var, adı ALE; meraklısı ana kaynağın ilgili bölümüne bakabilir.
+
+### Açıklamanın üç tuzağı
+
+Bugün öğrendikleriniz güçlü araçlar ve her güçlü araç gibi yanlış kullanılabilirler. Üç tuzak var; üçüne de sahada her gün düşülüyor.
+
+**Birinci tuzak: Önem, neden değildir.** Haftanın hikâyesine dönün. Model "astım riski düşürüyor" dedi. Bu, modelin ne öğrendiği hakkında doğru, astımın ne yaptığı hakkında yanlış bir cümledir. Bugünkü üç yöntemin üçü de modeli anlatır, dünyayı değil. "Model kreatinine yaslanıyor" diyebilirsiniz. "Kreatinini düşürürsek hasta yaşar" diyemezsiniz; bunu söyleyebilmek için bambaşka bir çalışma, bir deney gerekir. Raporunuzda bu iki cümleyi karıştırmayın.
+
+**İkinci tuzak: Kötü modelin açıklaması da kötüdür.** Önce skor, sonra açıklama. AUC'si 0,55 olan bir modelin önem grafiği, yazı tura atan birinin neye baktığını incelemektir. Sızıntılı modelin açıklaması da sızıntıyı anlatır. Açıklama, doğrulama tasarımınızdaki hiçbir hatayı düzeltmez; en fazla onu size gösterir.
+
+**Üçüncü tuzak: Açıklama güveni artırır, isabeti değil.** İnsanlarla yapılan deneylerde tekrar tekrar aynı şey görülüyor: Bir tahminin yanına bir gerekçe koyduğunuzda insanlar ona daha çok güveniyor, tahmin yanlışken bile. Renkli bir grafik ikna edicidir. Bu yüzden açıklamayı ilk kez, modele inanmak isteyen biri olarak değil, onu çürütmek isteyen biri olarak okuyun. Caruana'nın ekibinde astım satırını yakalayan kişi, listeye "doğru mu bu?" diye bakıyordu.
+
+### Projenize taşıyın
+
+Son raporunuzda bu haftadan üç şey görmek istiyorum. Üçü de birkaç satır kodla çıkar.
+
+Bir: Modelinizin permütasyon önemi grafiği. Her sütun en az on kez karıştırılmış, çubukların ucunda yayılım gösterilmiş olsun. Hesabı eğitim verisinde değil, modelin görmediği veride yapın. Tepedeki sütun öbürlerinden kat kat büyükse altına tek bir cümle yazın: Bu bilgi tahmin anında elimde var mıydı?
+
+İki: En önemli çıkan sütun için bir grafik; ince çizgiler arkada, kalın çizgi önde, alt kenarda verinin durduğu yerler. Çizgiler kesişiyor mu?
+
+Üç: Aynı veride bir okunabilir model. Sade bir lojistik regresyon ya da bir EBM. Kara kutunuzla arasındaki fark güven aralığınızın içindeyse, hangisini neden seçtiğinizi bir paragrafla savunun.
+
+Görüntüyle çalışanlar için bu üçü doğrudan uygulanmaz; pikseli karıştırmanın anlamı yoktur. Sizin araçlarınız gelecek hafta geliyor. Bu hafta şunu yapın: Modelinizin en emin olduğu on yanlış tahmini yan yana koyup bakın. Ortak bir şey görüyor musunuz?
+
+## Temel Kavramlar
+
+- **İçsel yorumlanabilirlik**: Modelin kendisinin, ek bir yönteme gerek kalmadan okunabilmesi. Puan cetvelleri, sade doğrusal modeller ve toplamsal modeller bu türdendir.
+- **Sonradan açıklama**: Kapalı kalan bir modeli dışarıdan yoklayarak anlamaya çalışmak. Bu haftanın ikinci ve üçüncü sorusu.
+- **Toplamsal model (GAM, EBM)**: Tahmini, her sütunun kendi katkısının toplamı olarak kuran model. Her katkı ayrı bir eğri olarak çizilip okunabilir.
+- **Permütasyon önemi**: Bir sütun hastalar arasında karıştırıldığında model başarımının ne kadar düştüğü. Modelin o sütuna ne kadar yaslandığını ölçer.
+- **Bireysel koşullu beklenti (ICE)**: Tek bir hastanın tek bir değeri değiştirilerek çizilen tahmin eğrisi.
+- **Kısmi bağımlılık (PDP)**: ICE eğrilerinin ortalaması. Eğriler aynı yöne gidiyorsa iyi bir özettir, kesişiyorsa yanıltır.
+- **Küresel ve yerel açıklama**: Küresel açıklama modelin genel davranışını, yerel açıklama tek bir hastanın tahminini anlatır. Bu hafta küresel, gelecek hafta yerel.
+- **Etkileşim**: Bir sütunun etkisinin başka bir sütunun değerine göre değişmesi. ICE eğrilerinin kesişmesi bunun işaretidir.
+- **Sadakat**: Açıklamanın, modelin gerçekten yaptığı şeyi ne kadar doğru yansıttığı. Camdan modelde açıklama modelin kendisidir.
+
+## Uygulama / Laboratuvar
+
+Bu haftanın laboratuvarı kutunun kendisi. Derste yetişmeyenleri evde tamamlayın.
+
+1. **Camdan model.** Astım satırını düzeltmeden önce ve sonra, cetvelin "evde tedavi" dediği bir hasta kurun. Düzeltmeden sonra karar değişiyor mu? Değişen hastayı bir cümleyle tarif edin.
+2. **Karıştır, sızıntılı model.** Takip süresi içerideyken her sütuna tek tek dokunun ve düşüşleri yazın. Sonra temiz modelde aynısını yapın. Pompa gücünün düşüşü iki modelde neden bu kadar farklı?
+3. **Karıştır, gürültü.** Yatak numarasını on kez yeniden karıştırın ve gördüğünüz en büyük ve en küçük sayıyı not edin. Bu aralığın içinde kalan başka bir sütun var mı?
+4. **Tek düğme.** Tansiyon grafiğinde yalnızca kalın çizgiyi açık bırakıp ekran görüntüsü alın; sonra ince çizgileri boyayıp bir daha alın. İki görüntünün altına birer cümlelik yorum yazın. Hangisi makaleye girerdi?
+
+Kod yazmak isteyenler için isteğe bağlı görev: Kendi proje modelinize scikit-learn'ün `permutation_importance` işlevini on tekrarla uygulayın; `PartialDependenceDisplay` ile en önemli sütun için ince ve kalın çizgileri birlikte çizin. Ardından aynı veride bir EBM kurup iki modelin skorunu güven aralıklarıyla yan yana yazın.
+
+## Tartışma Soruları
+
+1. Caruana'nın ekibi en iyi skoru alan modeli kullanmamaya karar verdi. Siz o toplantıda olsaydınız ne derdiniz? Sinir ağının skoru çok daha yüksek olsaydı kararınız değişir miydi?
+2. Bir banka kredi başvurunuzu reddetti ve gerekçe olarak "modelimiz böyle hesapladı" dedi. Bu cümlede eksik olan nedir? Aynı cümleyi bir hekim hastasına kurabilir mi?
+3. Permütasyon öneminde birinci çıkan sütun için "hastalığın en önemli nedeni budur" diyen bir makale okudunuz. Yazara hangi iki soruyu sorarsınız?
+4. Kendi projenizde birbirine benzeyen sütun aileleri var mı? Önem grafiğinizi aile aile okusaydınız sıralama değişir miydi?
+
+## Haftanın Özeti
+
+Tahminleri tutan ama konuşmayan bir uzmana üç soru sorduk. Birincisinde onu işe almak yerine fişi kalem kalem yazan bir cetvel kullandık; astım satırının riski düşürdüğünü birkaç saniyede gördük ve düzelttik. İkincisinde dosyadan bir sütunu karıştırıp bocalamasını izledik; tek bir sütunun bütün yükü taşıdığı yerde sızıntıyı, birbirine benzeyen sütunların önemi bölüştüğünü ve yöntemin kendi gürültüsünü gördük. Üçüncüsünde tek bir değeri çevirip her hastayı yeniden sorduk; ortalama eğrinin, iki ayrı yöne giden hastaları düz bir çizginin arkasına saklayabildiğini gördük. Arada bankaların red mektuplarına, pazartesi toplantılarına ve denetçilere uğradık: Sahada açıklamayı en çok, modeli kuran kişinin kendisi kullanıyor.
+
+Bugün modelin genel resmine baktık. Gelecek hafta, 16 Aralık'ta tek bir hastanın başına oturuyoruz: Bu hasta için bu tahmin neden çıktı, görüntüde model nereye baktı ve model herkese aynı adaletle mi davranıyor?
