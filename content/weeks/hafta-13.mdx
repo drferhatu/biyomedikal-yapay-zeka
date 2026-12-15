@@ -1,0 +1,319 @@
+---
+week: 13
+title: "İtiraz Dilekçesi: Tek Bir Kişinin Dört Sorusu"
+topic: "Açıklanabilir yapay zeka (XAI) II: SHAP, LIME, Grad-CAM ve karşıt-olgusal (counterfactual) açıklamalar; tıp ve mühendislikte vaka çalışmaları, yanlılık ve adalet"
+description: "Geçen hafta modelin genel resmine baktık. Bu hafta hakkında karar verilmiş tek bir kişinin yanına oturuyoruz ve onun dört sorusunu cevaplıyoruz: Neden ben, nereye baktınız, ne değişseydi sonuç değişirdi ve herkese böyle mi davranıyorsunuz? Cevaplar sırasıyla SHAP ile LIME, ısı haritaları, karşıt-olgusal açıklamalar ve adalet ölçütleri. Telefonda çalışan itiraz masasıyla."
+module: m5
+exam: false
+status: hazir
+changeNote: ""
+tags:
+  - "SHAP"
+  - "Shapley"
+  - "LIME"
+  - "Grad-CAM"
+  - "ısı haritası"
+  - "karşıt-olgusal"
+  - "yanlılık"
+  - "adalet"
+  - "alt grup analizi"
+  - "model denetimi"
+objectives:
+  - "Tek bir hastanın tahminini, ortalama riskten o hastanın riskine giden paylar olarak okur; payların neden bütün sıraların ortalaması olduğunu bir örnekle anlatır."
+  - "LIME'ın yerel vekil model fikrini günlük bir benzetmeyle açıklar ve neden kararsız olabildiğini söyler."
+  - "Bir ısı haritasına bakarak modelin doğru yere mi yoksa bir kısayola mı yaslandığını sınar; haritanın tek başına kanıt olmadığını gerekçelendirir."
+  - "Bir karar için karşıt-olgusal cümle kurar; uygulanabilir olanla olmayanı ayırır ve bunun tedavi önerisi olmadığını söyler."
+  - "Bir modelin alt gruplardaki başarımını ayrı ayrı raporlar; yanlılığın hedef seçiminden, veriden ve ölçümden nasıl doğduğunu sahadan örneklerle anlatır."
+methods:
+  - "Shapley değerleri ve SHAP"
+  - "LIME"
+  - "Grad-CAM ve ısı haritaları"
+  - "Karşıt-olgusal açıklama"
+  - "Alt grup analizi ve adalet ölçütleri"
+tools:
+  - "shap"
+  - "lime"
+  - "captum"
+  - "dice-ml"
+  - "fairlearn"
+datasets:
+  - name: "Kendi proje veriniz ve modeliniz"
+    note: "Bu haftanın asıl verisi."
+  - name: "UCI Heart Failure Clinical Records"
+    url: "https://archive.ics.uci.edu/dataset/519/heart+failure+clinical+records"
+    note: "İsteğe bağlı kod görevi için."
+resources:
+  - title: "Obermeyer Z ve ark. Dissecting racial bias in an algorithm used to manage the health of populations. Science 2019."
+    url: "https://doi.org/10.1126/science.aax2342"
+    kind: makale
+    note: "Haftanın hikâyesi."
+  - title: "Lundberg SM, Lee S-I. A Unified Approach to Interpreting Model Predictions. NeurIPS 2017."
+    url: "https://arxiv.org/abs/1705.07874"
+    kind: makale
+    note: "SHAP."
+  - title: "Ribeiro MT, Singh S, Guestrin C. 'Why Should I Trust You?' Explaining the Predictions of Any Classifier. KDD 2016."
+    url: "https://arxiv.org/abs/1602.04938"
+    kind: makale
+    note: "LIME ve kardaki kurt deneyi."
+  - title: "Selvaraju RR ve ark. Grad-CAM: Visual Explanations from Deep Networks via Gradient-based Localization. ICCV 2017."
+    url: "https://arxiv.org/abs/1610.02391"
+    kind: makale
+  - title: "Zech JR ve ark. Variable generalization performance of a deep learning model to detect pneumonia in chest radiographs. PLOS Medicine 2018."
+    url: "https://doi.org/10.1371/journal.pmed.1002683"
+    kind: makale
+    note: "Hastaneyi tanıyan zatürre modeli."
+  - title: "Adebayo J ve ark. Sanity Checks for Saliency Maps. NeurIPS 2018."
+    url: "https://arxiv.org/abs/1810.03292"
+    kind: makale
+    note: "Isı haritasına ne zaman güvenilmez?"
+  - title: "Wachter S, Mittelstadt B, Russell C. Counterfactual Explanations without Opening the Black Box. Harvard JOLT 2018."
+    url: "https://arxiv.org/abs/1711.00399"
+    kind: makale
+  - title: "Chouldechova A. Fair prediction with disparate impact. Big Data 2017."
+    url: "https://arxiv.org/abs/1610.07524"
+    kind: makale
+    note: "Adalet tanımları neden aynı anda sağlanamaz?"
+  - title: "Molnar C. Interpretable Machine Learning, yerel yöntemler bölümleri."
+    url: "https://christophm.github.io/interpretable-ml-book/"
+    kind: kitap
+---
+
+import ItirazMasasi from '@/components/ItirazMasasi.astro';
+
+## Ön Okuma ve Hazırlık
+
+Okuma yok, iki küçük hesap var.
+
+Birincisi: Üç arkadaş aynı taksiye biniyor. Ayşe yolun yüz liralık yerinde iniyor, Burak iki yüz liralık yerinde, Can üç yüz liralık yerinde. Taksimetre üç yüz lira yazdı. Kim ne kadar ödemeli? Üçe bölmek adil mi? Cevabınızı derse getirin.
+
+İkincisi: Hayatınızda size "hayır" denen bir kararı düşünün: Bir burs, bir vize, bir iş başvurusu. O gün size söylenmiş olmasını isteyeceğiniz tek cümle ne olurdu?
+
+> [!not] Dersin akışı
+> Geçen hafta modelin genel resmine baktık. Bugün hakkında karar verilmiş tek bir kişinin yanına oturuyoruz. Elinde bir itiraz dilekçesi var ve dört soru soruyor; her sorunun cevabı bir yöntem.
+>
+> 13.15 haftanın hikâyesi (10 dk). 13.25 itiraz dilekçesi (5 dk). 13.30 birinci soru, neden ben: Hesabı bölüşmek (35 dk). 14.05 aynı soruya ikinci cevap, mahalle (15 dk). 14.20 ara. 14.35 ikinci soru, nereye baktınız (25 dk). 15.00 üçüncü soru, ne değişseydi (20 dk). 15.20 dördüncü soru, herkese böyle mi (30 dk). 15.50 projenize taşıyın (10 dk).
+
+## Haftanın Hikâyesi: Faturayı Hastalık Sanan Algoritma
+
+Amerika'da büyük hastane ağları ve sigorta şirketleri yıllardır aynı sorunla uğraşıyor: Şeker hastalığı, kalp yetmezliği, böbrek hastalığı gibi birkaç süregen hastalığı birden taşıyan hastalar var. Bu hastalar yakından izlenirse, yani bir hemşire düzenli arar, ilaçlar gözden geçirilir, randevular ayarlanırsa, acile düşmeleri önlenebiliyor. Ama bu programlarda yer sınırlı. Kimi alacaksınız?
+
+Bu soruyu bir yazılıma sordular. Yazılım her hastaya bir risk puanı veriyor, en yüksek puanlılar programa çağrılıyordu. Bu tür algoritmalar her yıl on milyonlarca insanın kaydında çalışıyordu.
+
+2019'da bir araştırma ekibi bu algoritmalardan birinin içine bakma fırsatı buldu ve basit bir şey yaptı. Aynı puanı almış hastaları yan yana koydu ve sordu: Bu insanlar gerçekten aynı ölçüde hasta mı?
+
+Değildi. Aynı puanı alan Siyah hastalar, beyaz hastalardan belirgin biçimde daha hastaydı: Daha çok süregen hastalıkları, daha kötü tahlilleri, daha yüksek tansiyonları vardı. Başka bir deyişle, programa girebilmek için Siyah bir hastanın beyaz bir hastadan daha hasta olması gerekiyordu.
+
+Algoritmanın girdileri arasında ırk yoktu. Kimse ona ayrım yapmasını söylememişti. O zaman bu nereden çıktı?
+
+Cevap tek bir tasarım kararındaydı. Algoritmayı kuranlar ona "kim daha hasta?" diye sormamıştı, çünkü "hastalık" veritabanında tek bir sütun olarak durmaz. Onun yerine elde hazır, temiz, eksiksiz bir sütun vardı: Hastanın bir yılda yaptığı sağlık harcaması. Mantık makul görünüyordu: Çok hasta olan çok harcar. Algoritma da harcamayı tahmin etmeyi öğrendi ve bu işi gayet iyi yaptı.
+
+Ama harcama, hastalığın kendisi değildir; hastalığın sisteme ulaşabilen kısmıdır. Aynı ölçüde hasta olan Siyah hastalar için ortalamada daha az harcama yapılıyordu: Hastaneye uzak oturmak, işten izin alamamak, sisteme güvenmemek, daha az sevk edilmek. Algoritma faturayı kusursuz tahmin etti ve faturası düşük olanı sağlıklı saydı.
+
+Araştırmacılar hesabı da yaptı: Hedef harcama yerine hastalığın kendisi olsaydı, programa otomatik çağrılanlar içinde Siyah hastaların payı yüzde on sekiz dolayından yüzde kırk yedi dolayına çıkacaktı. Sonra şirkete gittiler ve birlikte hedefi değiştirdiler; yanlılığın büyük bölümü kayboldu.
+
+Aklınızda iki şey kalsın. Birincisi, bu algoritmada tek bir hatalı satır yoktu. Yanlılık kodda değil, "neyi tahmin edelim?" sorusuna verilen cevaptaydı. İkincisi, kimse bunu skorlara bakarak göremezdi; skorlar mükemmeldi. Görmek için birinin tek tek hastalara bakması ve sormayı akıl etmesi gerekti: Aynı puanı alan iki insan gerçekten aynı durumda mı?
+
+## İtiraz Masası
+
+Aşağıdaki kutu telefonunuzda çalışır. Dört sekmesi bugünkü dört soruya karşılık geliyor; notlarda sırası geldikçe açacağız.
+
+<ItirazMasasi />
+
+## Ders Notları
+
+### İtiraz dilekçesi
+
+Geçen hafta sahada açıklamayı kimin istediğini saymıştık ve bir ayrım yapmıştık: Mühendis modelin genel resmini ister, hakkında karar verilen kişi yalnızca kendi dosyasını. Geçen hafta mühendisin yanındaydık. Bugün masanın öbür tarafına geçiyoruz.
+
+Karşınızda bir insan var. Model onun hakkında bir şey söyledi: "Yüksek riskli", "kredi verilmez", "zatürre", "programa alınmadı". Elinde bir dilekçe var ve üzerinde dört soru yazıyor.
+
+Bir: Neden ben? Model bu sonuca benim dosyamdaki hangi bilgiden vardı?
+
+İki: Nereye baktınız? Filmime bakıp karar verdiyseniz, filmin neresine baktınız?
+
+Üç: Ne değişseydi sonuç değişirdi? Elimde olan bir şey var mı?
+
+Dört: Herkese böyle mi davranıyorsunuz? Benim gibi olanlara da aynı şeyi mi söylüyorsunuz?
+
+Geçen haftanın araçları bu soruların hiçbirini cevaplayamaz. "Model en çok kalbin pompa gücüne yaslanıyor" doğru bir cümledir, ama karşınızdaki insanın kalbi gayet iyi pompalıyor olabilir. Genel resim, tek kişinin hikâyesi değildir. Bugünkü yöntemlere bu yüzden **yerel açıklama** denir.
+
+### Birinci soru: Neden ben?
+
+Ön hazırlıktaki taksiye dönelim. Üçe bölmek adil değil; Ayşe yolun üçte birini kullandı. En uzağa giden ödesin demek de adil değil. Aklı başında çözüm şudur: Yolun ilk yüz liralık kısmını üçü birlikte kullandı, onu üçe bölün. İkinci yüz liralık kısmı Burak ile Can kullandı, onu ikiye bölün. Son yüz liralık kısım yalnızca Can'ın. Ayşe otuz üç lira, Burak seksen üç lira, Can yüz seksen üç lira öder. Toplam üç yüz, kimse kimsenin yolunu ödemedi.
+
+Bu hesabın genel hâlini 1953'te Lloyd Shapley adında genç bir matematikçi yazdı. Sorusu şuydu: Birkaç kişi birlikte bir iş çıkarıyor ve ortaya bir kazanç çıkıyor. Bu kazanç, herkesin katkısına göre nasıl adil bölüşülür? Bulduğu çözüme bugün **Shapley değeri** diyoruz.
+
+2017'de iki araştırmacı bu fikri alıp modellere uyguladı ve adına SHAP dedi. Oyuncular sütunlardır. Bölüşülecek kazanç da şudur: Model ortalama bir hastaya yüzde otuz dokuz risk veriyor, bu hastaya yüzde doksan üç. Aradaki yaklaşık elli beş puanı kim getirdi?
+
+Kutuda "Neden ben?" sekmesini açın. Geçen haftanın kalp yetmezliği modeli karşınızda, bu kez tek bir hastanın başında. En üstte ortalama hasta, en altta bu hasta, arada beş sütun. Turuncu çubuk riski artıran payı, mavi çubuk azaltan payı gösteriyor. Hasta 1 için en büyük pay kalbin pompa gücünde: Yüzde yirmi beşlik pompa gücü tek başına yirmi altı puan getirmiş. Çubukları toplayın: Ortalama hasta ile bu hasta arasındaki farkın tamamını verir. Bu bir rastlantı değil, yöntemin sözüdür: Paylar her zaman farkın tamamını açıklar, ne bir kuruş eksik ne bir kuruş fazla. Geçen haftanın market fişini hatırlayın. Camdan model fişini kendisi yazıyordu. Bugün kara kutuya, tek bir hasta için fiş kestiriyoruz.
+
+Peki payı nasıl hesaplıyoruz? En akla gelen yol şu olurdu: Hastanın bilgilerini modele tek tek açalım, her bilgi açıldığında riskin ne kadar oynadığını yazalım. "Tek bir sırayla" düğmesine basın; kutu tam olarak bunu yapıyor. Sonra "Sırayı değiştir" düğmesine birkaç kez basın ve tansiyonun payını izleyin.
+
+Oynuyor, hem de çok. Aynı hasta, aynı model; ama tansiyon bir sırada riski yirmi puan artırıyor, başka bir sırada neredeyse hiç. Toplam hiç değişmiyor, kimin ne aldığı değişiyor.
+
+> [!ornek] Günlük hayattan
+> İki kişi ağır bir dolabı taşıyor. Tek başına ikisi de yerinden oynatamıyor. Önce Ali geliyor, dolap kıpırdamıyor: Katkısı sıfır. Sonra Veli geliyor, dolap kalkıyor: Bütün iş Veli'nin mi? Sırayı çevirin, bütün iş Ali'nin olur. İkisi de yanlış. Doğrusu iki sıranın ortalamasıdır: Yarı yarıya.
+
+Tansiyonun payının bu kadar oynamasının nedeni de dolap. Geçen hafta görmüştük: Bu modelde tansiyonun anlamı kalbin pompa gücüne bağlı. Model tansiyonu, pompa gücünü öğrenmeden önce duyarsa bir şey anlamıyor; sonra duyarsa çok şey anlıyor. Birlikte iş gören sütunların payı, kimin önce geldiğine göre el değiştirir.
+
+Shapley'in çözümü, dolaptaki çözümün aynısıdır: Mümkün olan bütün sıraları dene, her sütunun her sıradaki katkısını yaz, ortalamasını al. Beş sütun için yüz yirmi sıra var; kutu hepsini deniyor. "Bütün sıraların ortalaması" düğmesine geri dönün: Gördüğünüz paylar budur ve hangi sırayla sorduğunuza bağlı değildir.
+
+Bir de bedeli var. Yirmi sütunda sıra sayısı, evrenin yaşını saniyeyle saysanız yetmeyecek kadar büyüktür. Bu yüzden gerçek hayatta kimse bütün sıraları denemez. Ağaç modelleri için bu hesabı kısa yoldan ve kesin yapan bir yöntem vardır; öbür modellerde örnekleyerek yaklaşık hesaplanır. Kitaplık bunu sizin yerinize seçer, ama raporunuza hangisini kullandığınızı yazın.
+
+Şimdi öbür iki hastaya bakın, çünkü yerel açıklamanın asıl değeri orada.
+
+**Hasta 2** seksen bir yaşında. Yaşı riski on bir puan artırıyor. Ama güçlü pompalayan kalbi yirmi dört puan geri alıyor ve hasta ortalamanın epey altında kalıyor. "Bu model yaşlılara yüksek risk veriyor" diyen genel cümle bu hasta için yanlış.
+
+**Hasta 3**'te en büyük pay tansiyonda ve mavi: Yüz elli tansiyon bu hastanın riskini on üç puan kadar düşürüyor. Tansiyonu yüksek bir hastada tansiyonun riski düşürdüğünü söyleyen bir açıklama. İlk tepkiniz "bu yanlış olmalı" ise doğru yoldasınız; sonraki adım hastanın pompa gücüne bakmak. Zayıf pompalayan bir kalbin tansiyonu hâlâ yukarıda tutabilmesi iyi haberdir. Açıklama size bir şey öğretti, ya da modelde bir tuhaflık yakaladınız; ikisi de kazançtır.
+
+> [!nerede] Sahada
+> Bankalarda red gerekçeleri artık çoğu zaman böyle üretiliyor: Model güçlü bir ağaç topluluğu, gerekçe ise başvuranın en büyük eksi paylı üç sütunu. Ameliyathanede de bir örneği var: Hastanın kan oksijeninin birkaç dakika sonra düşeceğini haber veren bir sistem, uyarının yanında o hasta için payları da gösterdi ve bu hâliyle denendiğinde anestezi uzmanlarının düşüşü önceden kestirmesi belirgin biçimde iyileşti. Mühendisler ise aynı payları bütün hastalar için üst üste çizip geçen haftanın önem grafiğinin daha zengin bir hâlini elde eder.
+
+Üç uyarıyla bitirelim. Pay, modelin hesabıdır; hastalığın nedeni değildir. Geçen haftanın birinci tuzağı aynen geçerli. İkincisi, birbirine benzeyen sütunlar payı da bölüşür; kreatinin ile üreyi yine bir aile olarak okuyun. Üçüncüsü, pay bir kıyasa göre hesaplanır: "Ortalama hasta" kim? Yirmi yaşındakilerle doldurulmuş bir kıyas kümesi, seksen yaşındaki hastanın her şeyini tuhaf gösterir. Kıyas kümenizi bilerek seçin ve yazın.
+
+### Aynı soruya ikinci cevap: Mahalle
+
+SHAP'tan bir yıl önce aynı soruya başka bir cevap verilmişti ve fikri güzeldir.
+
+Dünya yuvarlaktır. Ama evinizden bakkala giderken bunu hesaba katmazsınız; mahalleniz düzdür ve düz bir kroki işinizi görür. Karmaşık bir model de böyledir: Bütününde kıvrımlı, girintili çıkıntılıdır, ama tek bir hastanın hemen çevresinde aşağı yukarı düz davranır.
+
+LIME bunu kullanır. Hastanızı alır, değerlerini azıcık oynatarak yüzlerce hayali komşu üretir: Biraz daha yaşlısı, tansiyonu biraz düşüğü, kreatinini biraz yükseği. Hepsini kara kutuya sorar. Sonra bu komşuların cevaplarına geçen haftanın camdan modellerinden birini, sade bir doğrusal modeli uydurur. O küçük model yalnızca bu mahallede geçerlidir ve okunabilir: "Bu hastanın çevresinde pompa gücü riski şu kadar, yaş şu kadar oynatıyor."
+
+LIME'ı tanıtan makaledeki deney hâlâ anlatılır. Araştırmacılar bilerek kusurlu bir model eğittiler: Kurt ile Sibirya kurdu köpeğini ayıran bir sınıflandırıcı. Eğitimdeki kurt fotoğraflarının hepsinde yerde kar vardı. Model köpeğe "kurt" dediğinde LIME'a sordular: Neye baktın? Cevap, hayvanın çevresindeki beyazlıktı. Model kurt tanımayı değil, kar tanımayı öğrenmişti. Öğrencilere açıklamayı göstermeden önce modele güvenip güvenmediklerini sordular; çoğu güveniyordu. Açıklamayı görünce güvenleri çöktü.
+
+LIME'ın zayıf yanı adındadır: Mahalle. Mahalleyi ne kadar geniş tutacağınıza siz karar verirsiniz ve cevap buna göre değişir. Komşular rastgele üretildiği için aynı hastayı iki kez sorduğunuzda iki ayrı açıklama alabilirsiniz. Hakkında karar verilen bir insana pazartesi bir gerekçe, salı başka bir gerekçe söylemek istemezsiniz. Bu yüzden tablo verisinde saha büyük ölçüde SHAP'a geçti; LIME metin ve görüntüde hâlâ kullanılıyor. Kullanırsanız aynı hastayı beş kez açıklatın ve açıklamaların ne kadar oynadığını da raporlayın.
+
+### İkinci soru: Nereye baktınız?
+
+Röntgen, patoloji lamı, cilt fotoğrafı: Burada sütun yok, piksel var. "Üç yüz kırk yedinci piksel riski binde iki artırdı" kimseye bir şey anlatmaz. Görüntüde sorulacak soru başkadır: Nereye baktın?
+
+10\. haftada evrişimli ağın görüntüyü kat kat küçülttüğünü görmüştük. Son evrişim katmanına gelindiğinde görüntü kaba bir ızgaraya dönüşmüştür; diyelim yediye yedi, kırk dokuz kare. Her kare, özgün filmin bir bölgesine karşılık gelir. Şimdi her kareye tek tek soruyoruz: Sen biraz daha güçlü yansaydın "zatürre" puanı ne kadar artardı? Cevabı büyük olan kareler kırmızıya, küçük olanlar sarıya boyanır ve bu kaba harita özgün filmin üstüne serilir. Yöntemin adı Grad-CAM'dir ve ortaya çıkan şeye **ısı haritası** denir.
+
+"Nereye baktınız?" sekmesini açın. Tek bir akciğer filmi ve iki model var. Model A yüzde doksan iki zatürre diyor, Model B yüzde doksan dört. Test kümesinde ikisinin skoru da aynı. Hangisini hastaneye kurardınız? Bu bilgiyle seçemezsiniz.
+
+Isı haritasını açın. Model A'nın sıcak bölgesi sağ alt alandaki bulanıklığın üstünde; bir radyolog da oraya bakardı. Model B'ye geçin. Sıcak bölge akciğerde değil, filmin sağ üst köşesindeki küçük etikette.
+
+"Köşedeki etiketi kapat" düğmesine basın. Model A'nın cevabı kıpırdamıyor. Model B'nin güveni yüzde doksan dörtten yüzde otuz sekize düşüyor. Model B akciğeri hiç öğrenmemişti.
+
+Bu kurgu değil, olmuş bir şeyin sadeleştirilmiş hâli. 2018'de yayımlanan bir çalışmada, zatürre tanıyan bir ağın kendi hastanesinde çok iyi, başka hastanelerde belirgin biçimde kötü çalıştığı görüldü. Araştırmacılar nedenini aradılar ve şunu buldular: Ağ, filmin hangi hastanede ve hangi cihazla çekildiğini neredeyse kusursuz ayırt edebiliyordu. Yatağından kalkamayan ağır hastaların filmi taşınabilir cihazla çekilir ve köşesinde bunu belirten bir işaret olur. O hastalarda zatürre çok daha sıktır. Ağ en kolay yolu bulmuştu: Hastalığa değil, filmin nerede çekildiğine bakmak. 10. haftadaki cetvelin ve 9. haftadaki atın aynısı; bu kez yakalayan şey ısı haritası.
+
+> [!ornek] Günlük hayattan
+> Bir öğrenci çoktan seçmeli sınavdan tam puan alıyor. Kâğıdına bakarken gözünün nereye gittiğini izleseniz iki şeyden birini görürsünüz: Ya sorulara bakıyor ya yan sıradaki kâğıda. Not aynı. Isı haritası, o öğrencinin gözünü izlemektir.
+
+Şimdi dürüst olalım, çünkü ısı haritası bu alandaki en çok yanlış kullanılan araçtır.
+
+Birincisi, harita size nereye bakıldığını söyler, ne görüldüğünü söylemez. Sıcak bölge lezyonun üstünde diye model lezyonu tanımış olmaz; aynı bölgeye bakıp yanlış bir nedenle karar vermiş olabilir.
+
+İkincisi, bazı ısı haritası yöntemleri modele pek bakmaz. 2018'de bir ekip şunu denedi: Eğitilmiş bir ağın ağırlıklarını rastgele sayılarla değiştirdiler, yani ağı bildiği her şeyden yoksun bıraktılar, ve ısı haritasını yeniden çizdirdiler. Bazı yöntemlerde harita neredeyse hiç değişmedi. O yöntemler modelin ne öğrendiğini değil, görüntüdeki kenarları gösteriyordu. İnsan gözü kenarları izleyen bir haritaya bakınca "bak, doğru yere bakıyor" der. Dersi şu: Bir harita yöntemine güvenmeden önce onu bozuk bir modelde deneyin; orada da güzel görünüyorsa size bir şey anlatmıyordur.
+
+Üçüncüsü, harita kabadır. Yediye yedi bir ızgarayı büyütüp filmin üstüne seriyorsunuz; iki santimlik bir lezyonla yanındaki damarı ayıramazsınız.
+
+Bu yüzden kutudaki sıra önemliydi ve sizden de aynısını istiyorum: Haritaya bakmak ilk adımdır, kanıt değildir. Kanıt, şüphelendiğiniz şeyi kapatıp modelin cevabının değişip değişmediğine bakmaktır. Etiketi kapattık, güven çöktü: İşte kanıt o.
+
+### Üçüncü soru: Ne değişseydi sonuç değişirdi?
+
+Dilekçedeki üçüncü soru, hakkında karar verilen insanın aslında en çok merak ettiği sorudur. "Neden reddedildim?" sorusunun arkasında çoğu zaman başka bir soru durur: "Ne yaparsam kabul edilirim?"
+
+"Ne değişseydi?" sekmesini açın. Yirmi yedi yaşında biri kredi istemiş ve reddedilmiş. Puanı beş yüz bir, eşik beş yüz yirmi. Banka "puanınız yetersiz" derse doğruyu söylemiş ve hiçbir şey söylememiş olur.
+
+Aşağıdaki cümlelere bakın. Her biri aynı kararın bir açıklaması ve hepsi aynı kalıpta: Şu şöyle olsaydı karar değişirdi. Buna **karşıt-olgusal açıklama** denir; olmuş olanın karşısına, olabilecek en yakın başka dünyayı koyar.
+
+"Aylık borç ödemeniz beş bin lira daha az olsaydı krediniz onaylanırdı." Bu cümleyle bir şey yapabilirsiniz: Bir borcu kapatır, yeniden başvurursunuz.
+
+"Aylık geliriniz dokuz bin lira daha fazla olsaydı." Doğru, ama bir gecede olacak iş değil.
+
+"Yaşınız kırk olsaydı." Sürgüyü kırka çekin: Karar gerçekten dönüyor. Matematik olarak kusursuz, insan olarak anlamsız bir açıklama. Kimse yaşını değiştiremez.
+
+Bu üç cümle size iyi bir karşıt-olgusal açıklamanın üç ölçütünü veriyor. **Yakın** olmalı: Küçük bir değişiklik istemeli. **Uygulanabilir** olmalı: Kişinin elinde olan bir şeyi değiştirmeli. Ve **gerçekçi** olmalı: Geliri iki katına çıkarıp borcu sıfırlayan bir öneri, var olmayan bir insanı tarif eder. Geçen hafta "seksen yaşında ama on sekizlik böbrekli hasta" demiştik; aynı tuzak.
+
+Bu yöntemi 2018'de hukukçular önerdi ve dertleri tam olarak bizim dilekçeydi: Avrupa'nın veri koruma yasası insanlara otomatik kararlar hakkında bilgi alma hakkı veriyor, ama kimse bir sinir ağının içini bir vatandaşa anlatamıyor. Önerileri şuydu: İçini anlatmayın. Yalnızca şunu söyleyin: Neyi değiştirseydiniz sonuç başka olurdu.
+
+Tıpta bu yöntemi kullanırken bir çizgiyi sakın geçmeyin. "Kreatinininiz bir buçuk olsaydı model sizi düşük riskli sayardı" cümlesi model hakkında doğrudur. "Kreatinininizi düşürürsek riskiniz düşer" cümlesi bambaşka bir iddiadır ve model bunu bilemez. Kredi örneğinde bile aynı sorun var: Banka gecikmeyi saymayı bırakırsa siz daha güvenilir bir borçlu olmazsınız. Karşıt-olgusal açıklama, modelin kararının nasıl döneceğini söyler; dünyanın nasıl değişeceğini söylemez. Klinikte en dürüst kullanımı tedavi önerisi değil, hata ayıklamadır: "Bu hastayı düşük riskli saymam için tek bir tahlili çok az değiştirmem yetti. Kararım bu kadar pamuk ipliğine mi bağlı?"
+
+### Dördüncü soru: Herkese böyle mi davranıyorsunuz?
+
+İlk üç soru tek bir dosya hakkındaydı. Dördüncüsü dosyadan başını kaldırıp koridora bakıyor: Bana söylediğinizi, benim gibi olan herkese mi söylüyorsunuz? Ve benim gibi olmayanlara?
+
+"Herkese böyle mi?" sekmesini açın. Haftanın hikâyesini küçük bir kutuya sığdırdık. İki bin kurgusal hasta, iki grup. İki grupta da hastalık yükü aynı dağılıyor; ama B grubu aynı hastalık için daha az harcama yapabiliyor. Programda her yüz hastadan beşine yer var.
+
+Model önce harcamayı tahmin ediyor. İlk çubuğa bakın: B grubu nüfusun yüzde otuz yedisi, programa girenlerin ise yalnızca yüzde onu. İkinci ve üçüncü çubuk hikâyenin kalbi: İçeri girebilen B hastasının ortalama hastalık sayısı, içeri giren A hastasınınkinden yüksek. Aynı kapıdan geçmek için B grubundan olanın daha hasta olması gerekiyor.
+
+Şimdi hedefi "Hastalık yükü" yapın. B grubunun payı yüzde otuz bir dolayına çıkıyor, iki grubun hastalık ortalaması birbirine yaklaşıyor. Algoritmanın tek satırı değişmedi. Değişen, ona neyi tahmin edeceğini söyleyen sütun.
+
+Buradan yanlılığın üç ayrı kapıdan içeri girdiğini görebiliriz ve üçü de sahada her gün yaşanıyor.
+
+**Hedeften girer.** Hikâyedeki gibi: Ölçmek istediğiniz şey yerine ölçmesi kolay olanı koyarsınız. Harcama hastalık değildir. Tanı kodu hastalık değildir, hekimin o hastaya koyduğu koddur. Sizin projenizdeki etiket neyin yerine duruyor?
+
+**Veriden girer.** Büyük bir şirket, iş başvurularını eleyen bir model kurmak istedi ve onu son on yılda işe aldığı kişilerin özgeçmişleriyle eğitti. O on yılda teknik kadrolara alınanların büyük çoğunluğu erkekti. Model, özgeçmişinde kadınlarla ilgili ifadeler geçen başvuruları aşağı çekmeyi öğrendi. Şirket bunu fark etti, düzeltmeye çalıştı, başaramadı ve aracı rafa kaldırdı. Tıpta karşılığı: Cilt lezyonu tanıyan modellerin eğitildiği arşivlerde koyu tenli hastaların fotoğrafları azdır ve bu modeller o hastalarda daha kötü çalışır.
+
+**Ölçümden girer.** Aynı tahlil, aynı cihaz, her grupta aynı doğrulukla ölçmüyor olabilir. Model yanlış ölçülmüş sayıyı doğru kabul eder.
+
+> [!nerede] Sahada
+> Bu iş artık iyi niyete bırakılmıyor. New York'ta 2023'ten beri işe alımda otomatik eleme aracı kullanan şirketler her yıl bağımsız bir yanlılık denetimi yaptırmak ve sonucunu yayımlamak zorunda. Amerikan iş hukukunda yarım yüzyıllık pratik bir kural vardır: Bir grubun seçilme oranı, en çok seçilen grubun oranının beşte dördünün altına düşüyorsa işveren bunu açıklamak zorundadır. Büyük teknoloji şirketlerinde bu denetimi yapan ayrı ekipler ve açık kaynak kitaplıklar var. Bir veri bilimci iş görüşmesinde artık şu soruyu duyuyor: Modelinizin alt gruplardaki başarımını nasıl raporlarsınız?
+
+Peki adil model nedir? Burada alanın en rahatsız edici bulgusu geliyor.
+
+2016'da bir gazetecilik kuruluşu, Amerikan mahkemelerinde kullanılan ve sanığın yeniden suç işleme riskini puanlayan bir yazılımı inceledi. Buldukları şuydu: Yeniden suç işlemeyen Siyah sanıkların "yüksek riskli" diye işaretlenme olasılığı, yeniden suç işlemeyen beyaz sanıklarınkinin yaklaşık iki katıydı. Yazılımı üreten şirket karşı çıktı ve kendi kanıtını gösterdi: Puanımız iki grupta da aynı anlama geliyor; "yedi" alan Siyah sanık ile "yedi" alan beyaz sanık aynı oranda yeniden suç işliyor.
+
+İkisi de doğru söylüyordu. Birkaç ay sonra araştırmacılar bunun bir rastlantı olmadığını kanıtladı: İki grupta olayın görülme sıklığı farklıysa, bu iki adalet tanımını aynı anda sağlamak matematik olarak mümkün değildir. Birini tutturursanız öbürü bozulur.
+
+Bunu kendi dilinize çevirin. Tarama modeliniz iki hasta grubunda çalışıyor. Şunlardan hangisi "adil"?
+
+- İki grupta da hastaların aynı oranını yakalamak (duyarlılık eşit).
+- İki grupta da "riskli" dediğinin aynı oranda gerçekten hasta çıkması.
+- İki grupta da aynı oranda insanı işaretlemek.
+
+Hastalık iki grupta farklı sıklıkta görülüyorsa üçünü birden alamazsınız. Hangisinden vazgeçeceğiniz bir matematik sorusu değil, bir değer sorusudur ve cevabı klinik bağlama göre değişir: Kaçırılan bir kanser mi daha pahalı, gereksiz bir biyopsi mi? Bu kararı kod vermez. Siz verirsiniz ve raporunuza yazarsınız.
+
+Pratikte sizden beklenen şey kesin bir çözüm değil, bakmış olmanızdır. Modelinizin başarımını tek bir sayıyla değil, alt gruplara bölerek verin: Cinsiyete göre, yaş dilimine göre, varsa hastaneye ya da cihaza göre. Ve bir uyarı: Alt gruba bölünce örnek sayısı hızla erir. On pozitif hastası olan bir grupta bir kişi fazla yakalamak duyarlılığı on puan oynatır. Farkın yanına güven aralığını koyun ve aralık genişse dürüst cümleyi kurun: "Fark var" ya da "fark yok" değil, "bu veriyle söylenemiyor".
+
+### Projenize taşıyın
+
+Son raporunuzda bu haftadan dört şey görmek istiyorum.
+
+Bir: İki hasta için pay grafiği. Biri modelin doğru bildiği, biri en emin olduğu hâlde yanıldığı hasta. İkincisi daha değerlidir: Model neye güvenip yanıldı?
+
+İki: Görüntüyle çalışanlar için, en emin olunan on doğru ve on yanlış tahminin ısı haritaları. Haritada şüpheli bir bölge görürseniz onu kapatıp tahminin değişip değişmediğini de yazın.
+
+Üç: Modelinizin kararını değiştiren bir karşıt-olgusal cümle ve yanında tek bir değerlendirme: Bu değişiklik gerçek hayatta mümkün mü?
+
+Dört: En az bir alt grup tablosu. Her grup için örnek sayısı, pozitif sayısı, duyarlılık ve güven aralığı. Altında tek cümle: Bu tablo neyi söylüyor, neyi söyleyemiyor?
+
+Ve hikâyenin sorusu, her projenin ilk sayfasına: Etiketiniz neyin yerine duruyor?
+
+## Temel Kavramlar
+
+- **Yerel açıklama**: Modelin genel davranışını değil, tek bir örnek için verdiği kararı açıklamak.
+- **Shapley değeri**: Birlikte üretilen bir kazancı, her oyuncunun bütün sıralardaki ortalama katkısına göre bölüştüren pay.
+- **SHAP**: Shapley değerinin modellere uygulanması. Paylar, ortalama tahmin ile o örneğin tahmini arasındaki farkı tam olarak açıklar.
+- **LIME**: Tek bir örneğin çevresinde hayali komşular üretip onlara okunabilir küçük bir model uyduran yöntem. Hızlıdır, kararsız olabilir.
+- **Isı haritası (Grad-CAM)**: Evrişimli ağın son katmanındaki bölgelerin karara katkısını renkle gösteren harita. Nereye bakıldığını söyler, ne görüldüğünü söylemez.
+- **Karşıt-olgusal açıklama**: "Şu değişseydi karar değişirdi" biçimindeki açıklama. İyisi yakın, uygulanabilir ve gerçekçidir; tedavi önerisi değildir.
+- **Vekil hedef**: Ölçmek istediğimiz şeyin yerine koyduğumuz, ölçmesi kolay sütun. Harcama hastalığın vekilidir ve yanlılığın en sinsi kaynağıdır.
+- **Alt grup analizi**: Başarımın cinsiyet, yaş, hastane gibi gruplara göre ayrı ayrı, örnek sayısı ve güven aralığıyla raporlanması.
+- **Adalet ölçütleri**: Eşit yakalama oranı, eşit isabet oranı, eşit işaretleme oranı gibi tanımlar. Sıklık gruplar arasında farklıysa hepsi birden sağlanamaz.
+
+## Uygulama / Laboratuvar
+
+Bu haftanın laboratuvarı kutunun kendisi. Derste yetişmeyenleri evde tamamlayın.
+
+1. **Neden ben?** Hasta 1'de "Tek bir sırayla" kipinde sırayı on kez değiştirin. Tansiyonun gördüğünüz en büyük ve en küçük payını yazın. Yaşın payı neden bu kadar oynamıyor?
+2. **Neden ben?** Hasta 3'ün pay grafiğini, hastayı hiç görmemiş bir hekime üç cümleyle anlatın. "Neden" kelimesini kullanmadan yazmayı deneyin.
+3. **Nereye baktınız?** Model B'yi yalnızca test skoruna bakarak yakalayabilir miydiniz? Hangi test kümesi onu yakalardı?
+4. **Ne değişseydi?** Kararı iki şeyi birden değiştirerek döndürün. Tek değişiklikli yollardan daha gerçekçi bir yol buldunuz mu?
+5. **Herkese böyle mi?** Programdaki yeri yüzde ikiden yüzde yirmi beşe çıkarın. Harcama hedefinde B grubunun payı nüfustaki payına hiç ulaşıyor mu? Yer bolken adaletsizlik neden azalıyor?
+
+Kod yazmak isteyenler için isteğe bağlı görev: Kendi modelinize `shap` kitaplığını uygulayın; bütün veri için özet grafiğini ve iki hasta için şelale grafiğini çizin. Aynı iki hastayı `lime` ile beşer kez açıklatıp açıklamaların ne kadar oynadığına bakın. Görüntü modeliniz varsa `captum` ile Grad-CAM çizin. Son olarak `fairlearn` ile bir alt grup tablosu çıkarın.
+
+## Tartışma Soruları
+
+1. Hikâyedeki algoritmayı kuran ekipte olsaydınız, harcamayı hedef seçmek size o gün makul görünür müydü? Bunu yayına almadan önce yakalayacak hangi denetimi önerirdiniz?
+2. Bir hekim pay grafiğine bakıp "model kreatinine bakmış, o zaman kreatinini düşürelim" diyor. Ona ne söylersiniz?
+3. Bir ısı haritası tam lezyonun üstünde yanıyor. Bu, modelin lezyonu tanıdığını gösterir mi? Emin olmak için hangi deneyi yapardınız?
+4. Tarama modeliniz iki grupta farklı duyarlılıkla çalışıyor. Duyarlılığı eşitlemek için iki gruba ayrı eşik koymak adil midir? Kimin bakışından?
+
+## Haftanın Özeti
+
+Hakkında karar verilmiş tek bir kişinin dört sorusunu cevapladık. "Neden ben?" sorusuna hesabı bölüşerek cevap verdik: Ortalama riskten bu hastanın riskine giden fark, bütün sıraların ortalaması alınarak sütunlara pay edildi. Aynı soruya ikinci cevap mahalleydi: Hastanın yakın çevresine küçük, okunabilir bir model uydurmak. "Nereye baktınız?" sorusunda ısı haritasını açtık ve aynı cevabı veren iki modelden birinin akciğere, öbürünün köşedeki etikete baktığını gördük; kanıtı da etiketi kapatarak aldık. "Ne değişseydi?" sorusunda bir kredi reddini beş ayrı cümleyle açıkladık ve yalnızca bazılarının işe yaradığını gördük. "Herkese böyle mi?" sorusunda, tek satırı hatalı olmayan bir algoritmanın yalnızca hedefi yanlış seçildiği için bir grubu kapıda bıraktığını ve adaletin tek bir tanımı olmadığını gördük.
+
+İki haftadır modelin içine baktık. Gelecek hafta, 23 Aralık'ta son derste dışarı çıkıyoruz: Laboratuvarda iyi çalışan bir model hastaneye kurulduğunda neler olur, veri zamanla nasıl kayar ve bir modelin kimliği nasıl yazılır?

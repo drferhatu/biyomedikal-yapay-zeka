@@ -1,0 +1,483 @@
+---
+/**
+ * İtiraz masası (13. hafta). Bağımlılık yok; her şey ziyaretçinin tarayıcısında çalışır.
+ *
+ * Hakkında karar verilmiş tek bir kişinin dört sorusu:
+ *  1) Neden ben? — ortalama riskten bu hastanın riskine giden yol, sütun sütun pay edilir.
+ *     Paylar gerçekten hesaplanır: Beş sütun için bütün sıralar (kesin Shapley değeri).
+ *  2) Nereye baktınız? — aynı röntgene aynı cevabı veren iki model ve ısı haritaları (Grad-CAM sezgisi).
+ *  3) Ne değişseydi? — reddedilen bir kredi başvurusu; kararı çeviren en küçük değişiklikler.
+ *  4) Herkese böyle mi? — harcamayı ya da hastalığı hedefleyen iki model; programa kim giriyor.
+ *
+ * Bütün hastalar, başvurular ve görüntüler kurgusaldır. Modeller ders için elle yazılmış fonksiyonlardır;
+ * ısı haritaları elle çizilmiştir, eğitilmiş bir ağdan alınmamıştır. MDX içinde: <ItirazMasasi />
+ */
+---
+<section class="im not-prose my-10 overflow-hidden rounded-2xl border border-line bg-white shadow-soft" data-im aria-label="İtiraz masası">
+  <div class="border-b border-line bg-paper px-4 py-3 sm:px-5">
+    <div class="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-brand">İtiraz masası · cihazınızda çalışır</div>
+    <div class="mt-0.5 font-display text-lg font-semibold leading-snug text-ink">Tek bir kişinin dört sorusu</div>
+    <div class="im-tabs mt-3 grid grid-cols-2 gap-1 rounded-lg border border-line-2 bg-white p-0.5 text-sm font-semibold sm:grid-cols-4" role="tablist" aria-label="Soru seçimi">
+      <button type="button" role="tab" data-tab="pay" aria-selected="true">Neden ben?</button>
+      <button type="button" role="tab" data-tab="isi" aria-selected="false">Nereye baktınız?</button>
+      <button type="button" role="tab" data-tab="karsit" aria-selected="false">Ne değişseydi?</button>
+      <button type="button" role="tab" data-tab="adalet" aria-selected="false">Herkese böyle mi?</button>
+    </div>
+  </div>
+
+  <!-- 1) NEDEN BEN -->
+  <div data-panel="pay" class="p-4 sm:p-5">
+    <div class="text-sm leading-relaxed text-ink-2">
+      Geçen haftanın kalp yetmezliği modeli, bu kez tek hastanın başında. Model ortalama hastaya bir risk veriyor,
+      bu hastaya başka bir risk. Aradaki farkı sütunlar arasında pay ediyoruz.
+    </div>
+    <div class="mt-3 flex flex-wrap gap-2" data-pay-hastalar></div>
+    <div class="mt-2 font-mono text-xs leading-relaxed text-ink-3" data-pay-kunye></div>
+    <div class="mt-3 flex flex-wrap items-center gap-2">
+      <button type="button" class="im-chip" data-pay-kip="ort" aria-pressed="true">Bütün sıraların ortalaması</button>
+      <button type="button" class="im-chip" data-pay-kip="sira" aria-pressed="false">Tek bir sırayla</button>
+      <button type="button" class="im-btn-ghost" data-pay-karistir hidden>Sırayı değiştir</button>
+    </div>
+    <div class="mt-3 space-y-1.5" data-pay-satirlar></div>
+    <div class="mt-3 min-h-[4.5rem] rounded-xl border-l-4 border-brand bg-brand-soft/40 px-4 py-3 text-sm leading-relaxed text-ink" data-pay-metin aria-live="polite"></div>
+  </div>
+
+  <!-- 2) NEREYE BAKTINIZ -->
+  <div data-panel="isi" class="p-4 sm:p-5" hidden>
+    <div class="text-sm leading-relaxed text-ink-2">
+      Aynı akciğer filmi, iki ayrı model. İkisi de "zatürre" diyor ve ikisi de çok emin. Isı haritasını açın: Model
+      kararını verirken görüntünün neresine yaslandı?
+    </div>
+    <div class="mt-3 flex flex-wrap items-center gap-2">
+      <button type="button" class="im-chip" data-isi-model="a" aria-pressed="true">Model A</button>
+      <button type="button" class="im-chip" data-isi-model="b" aria-pressed="false">Model B</button>
+      <button type="button" class="im-chip" data-isi-harita aria-pressed="false">Isı haritası</button>
+      <button type="button" class="im-chip" data-isi-etiket aria-pressed="false">Köşedeki etiketi kapat</button>
+    </div>
+    <div class="mt-3 overflow-hidden rounded-xl border border-line bg-black">
+      <canvas data-isi-tuval width="480" height="400" class="block w-full" aria-label="Kurgusal akciğer filmi ve ısı haritası"></canvas>
+    </div>
+    <div class="mt-3 min-h-[4.5rem] rounded-xl border-l-4 border-brand bg-brand-soft/40 px-4 py-3 text-sm leading-relaxed text-ink" data-isi-metin aria-live="polite"></div>
+  </div>
+
+  <!-- 3) NE DEĞİŞSEYDİ -->
+  <div data-panel="karsit" class="p-4 sm:p-5" hidden>
+    <div class="text-sm leading-relaxed text-ink-2">
+      Yirmi yedi yaşında biri kredi başvurusu yaptı ve reddedildi. Sürgüleri oynatın: Karar hangi değişiklikle döner?
+      Altta, başvuranın ilk hâlinden yola çıkan tek değişiklikli yollar listeleniyor.
+    </div>
+    <div class="mt-4 space-y-3" data-karsit-surguler></div>
+    <div class="mt-3 flex flex-wrap items-center gap-2">
+      <button type="button" class="im-btn-ghost" data-karsit-sifirla>İlk başvuruya dön</button>
+    </div>
+    <div class="mt-3 rounded-xl border-l-4 border-brand bg-brand-soft/40 px-4 py-3 text-sm leading-relaxed text-ink" data-karsit-karar aria-live="polite"></div>
+    <div class="mt-3 space-y-1.5" data-karsit-yollar></div>
+  </div>
+
+  <!-- 4) HERKESE BÖYLE Mİ -->
+  <div data-panel="adalet" class="p-4 sm:p-5" hidden>
+    <div class="text-sm leading-relaxed text-ink-2">
+      İki bin kurgusal hasta, iki grup. İki grupta da hastalık yükü aynı dağılıyor; ama B grubu aynı hastalık için
+      daha az sağlık harcaması yapabiliyor. Yakın izlem programında yer sınırlı. Model kimi seçsin?
+    </div>
+    <div class="mt-3 flex flex-wrap items-center gap-2">
+      <span class="text-sm font-semibold text-ink">Modelin tahmin ettiği şey:</span>
+      <button type="button" class="im-chip" data-adalet-hedef="harcama" aria-pressed="true">Gelecek yılın harcaması</button>
+      <button type="button" class="im-chip" data-adalet-hedef="hastalik" aria-pressed="false">Hastalık yükü</button>
+    </div>
+    <label class="mt-3 block text-sm font-semibold text-ink">
+      Programdaki yer: <span class="font-mono text-brand" data-adalet-yer></span>
+      <input type="range" min="2" max="25" step="1" value="5" data-adalet-surgu aria-label="Programa alınacak hasta oranı" />
+    </label>
+    <div class="mt-3 space-y-2" data-adalet-satirlar></div>
+    <div class="mt-3 min-h-[4.5rem] rounded-xl border-l-4 border-brand bg-brand-soft/40 px-4 py-3 text-sm leading-relaxed text-ink" data-adalet-metin aria-live="polite"></div>
+  </div>
+
+  <div class="border-t border-line bg-paper px-4 py-2.5 text-xs leading-relaxed text-ink-3 sm:px-5">
+    Hastalar, başvuru ve görüntü kurgusaldır ve cihazınızda üretilir. Modeller ders için elle yazılmış fonksiyonlardır;
+    ısı haritaları elle çizilmiştir. Paylar ise gösterilen model üzerinde gerçekten hesaplanır.
+  </div>
+</section>
+
+<style is:global>
+  .im button { font-family: inherit; cursor: pointer; }
+  .im-tabs button { border-radius: 6px; padding: 7px 8px; color: var(--color-ink-2); background: transparent; border: 0; font-size: 13px; font-weight: 600; }
+  .im-tabs button[aria-selected='true'] { background: var(--color-ink); color: var(--color-paper); }
+  .im-chip { border: 1px solid var(--color-line-2); border-radius: 999px; padding: 7px 13px; font-weight: 600; font-size: 13px; background: transparent; color: var(--color-ink-2); }
+  .im-chip[aria-pressed='true'] { background: var(--color-ink); border-color: var(--color-ink); color: var(--color-paper); }
+  .im-btn-ghost { border: 1px solid var(--color-line-2); border-radius: 10px; padding: 7px 13px; font-weight: 600; font-size: 13px; background: transparent; color: var(--color-ink); }
+  .im-btn-ghost:hover { border-color: var(--color-ink); }
+  .im input[type='range'] { display: block; width: 100%; margin-top: 6px; accent-color: var(--color-brand); }
+  .im input[type='range']:disabled { opacity: 0.45; }
+
+  .im-pay { display: grid; grid-template-columns: minmax(0, 6.4rem) minmax(0, 1fr) 3.3rem; align-items: center; gap: 8px; font-size: 13px; color: var(--color-ink); }
+  .im-pay .ad { line-height: 1.25; }
+  .im-pay .ad small { display: block; font-family: var(--font-mono); font-size: 10.5px; color: var(--color-ink-3); }
+  .im-pay .yol { position: relative; height: 24px; border-radius: 6px; background: var(--color-paper-2); }
+  .im-pay .dolgu { position: absolute; top: 4px; bottom: 4px; border-radius: 3px; background: #ea580c; transition: left 0.25s ease, width 0.25s ease; }
+  .im-pay .dolgu[data-eksi] { background: var(--color-brand); }
+  .im-pay .dolgu[data-uc] { background: var(--color-ink); top: 1px; bottom: 1px; }
+  .im-pay .sayi { font-family: var(--font-mono); font-size: 11.5px; text-align: right; color: var(--color-ink-2); }
+  .im-pay[data-uc] { font-weight: 700; }
+
+  .im-sur .ust { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font-size: 13px; font-weight: 600; color: var(--color-ink); }
+  .im-sur .ust span:last-child { font-family: var(--font-mono); font-size: 12px; color: var(--color-brand); }
+  .im-sur[data-kilit] .ust span:first-child::after { content: ' · sizin elinizde değil'; font-weight: 500; color: #c2410c; }
+  .im-yol { border: 1px solid var(--color-line); border-radius: 10px; padding: 8px 12px; font-size: 13px; line-height: 1.5; color: var(--color-ink); }
+  .im-yol small { display: block; margin-top: 2px; font-size: 12px; color: var(--color-ink-3); }
+  .im-yol[data-tur='ise-yaramaz'] { border-style: dashed; }
+  .im-yol[data-tur='ise-yaramaz'] small { color: #c2410c; }
+
+  .im-ad .ust { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; color: var(--color-ink); }
+  .im-ad .ust b { font-family: var(--font-mono); font-size: 12px; }
+  .im-ad .yol { position: relative; height: 16px; margin-top: 4px; border-radius: 5px; background: var(--color-paper-2); overflow: hidden; }
+  .im-ad .dolgu { position: absolute; inset: 0 auto 0 0; background: var(--color-brand); transition: width 0.25s ease; }
+  .im-ad .dolgu[data-b] { background: #ea580c; }
+  .im-ad .cizgi { position: absolute; top: -2px; bottom: -2px; width: 2px; background: var(--color-ink); }
+</style>
+
+<script>
+  const kok = document.querySelector('[data-im]');
+  if (kok) {
+    const sec = (grup, secili) => grup.forEach((b) => b.setAttribute('aria-pressed', b === secili ? 'true' : 'false'));
+    const tr = (v, n = 1) => v.toFixed(n).replace('.', ',');
+    const sig = (z) => 1 / (1 + Math.exp(-z));
+    const kisit = (v, a, b) => Math.min(b, Math.max(a, v));
+    function mulberry(a) {
+      return () => {
+        a |= 0; a = (a + 0x6d2b79f5) | 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    /* ---------- sekmeler ---------- */
+    const sekmeler = [...kok.querySelectorAll('[data-tab]')];
+    const paneller = [...kok.querySelectorAll('[data-panel]')];
+    sekmeler.forEach((s) =>
+      s.addEventListener('click', () => {
+        sekmeler.forEach((t) => t.setAttribute('aria-selected', t === s ? 'true' : 'false'));
+        paneller.forEach((p) => (p.hidden = p.dataset.panel !== s.dataset.tab));
+        if (s.dataset.tab === 'isi') isiCiz();
+      })
+    );
+
+    /* ================= 1) NEDEN BEN: kesin Shapley payları ================= */
+    const rs = mulberry(5430);
+    const normal = () => Math.sqrt(-2 * Math.log(1 - rs())) * Math.cos(2 * Math.PI * rs());
+    // geçen haftanın temiz modeli (yatak numarası olmadan)
+    const riskZ = (h) =>
+      -0.75 + 0.05 * (h.yas - 65) - 0.065 * (h.ef - 38) + 0.55 * (h.kre - 1.4) + 0.022 * (h.ure - 55) +
+      (h.ef < 35 ? -0.045 : 0.03) * (h.tans - 125);
+    const risk = (h) => sig(riskZ(h));
+    const ARKA = [];
+    for (let i = 0; i < 400; i++) {
+      const h = {
+        yas: Math.round(kisit(65 + 12 * normal(), 40, 95)),
+        ef: Math.round(kisit(38 + 11 * normal(), 15, 65)),
+        kre: kisit(Math.exp(0.22 + 0.42 * normal()), 0.5, 6),
+        tans: Math.round(kisit(125 + 20 * normal(), 85, 190)),
+      };
+      rs();
+      h.ure = kisit(20 + 25 * h.kre + 9 * normal(), 10, 220);
+      rs(); rs();
+      if (i % 4 === 0) ARKA.push(h);
+    }
+    const SUTUN = [
+      { k: 'yas', ad: 'Yaş', yaz: (h) => h.yas + ' yaş' },
+      { k: 'ef', ad: 'Kalbin pompa gücü', yaz: (h) => '%' + h.ef },
+      { k: 'kre', ad: 'Kreatinin', yaz: (h) => tr(h.kre) + ' mg/dL' },
+      { k: 'ure', ad: 'Üre', yaz: (h) => Math.round(h.ure) + ' mg/dL' },
+      { k: 'tans', ad: 'Tansiyon', yaz: (h) => h.tans + ' mmHg' },
+    ];
+    const HASTALAR = [
+      { ad: 'Hasta 1', h: { yas: 74, ef: 25, kre: 2.1, ure: 78, tans: 98 } },
+      { ad: 'Hasta 2', h: { yas: 81, ef: 55, kre: 1.0, ure: 45, tans: 122 } },
+      { ad: 'Hasta 3', h: { yas: 58, ef: 30, kre: 1.1, ure: 48, tans: 150 } },
+    ];
+    // v(S): S'deki sütunlar hastadan, gerisi arka plandaki hastalardan; ortalama risk
+    function deger(h, maske) {
+      let t = 0;
+      for (const b of ARKA) {
+        const g = {};
+        SUTUN.forEach((s, i) => { g[s.k] = maske & (1 << i) ? h[s.k] : b[s.k]; });
+        t += risk(g);
+      }
+      return t / ARKA.length;
+    }
+    function tumSiralar(n) {
+      const out = [];
+      const yurut = (on, kalan) => {
+        if (!kalan.length) { out.push(on); return; }
+        kalan.forEach((x, i) => yurut([...on, x], [...kalan.slice(0, i), ...kalan.slice(i + 1)]));
+      };
+      yurut([], Array.from({ length: n }, (_, i) => i));
+      return out;
+    }
+    const SIRALAR = tumSiralar(SUTUN.length);
+    function hazirla(h) {
+      const v = new Float64Array(1 << SUTUN.length);
+      for (let m = 0; m < v.length; m++) v[m] = deger(h, m);
+      const shap = SUTUN.map(() => 0);
+      SIRALAR.forEach((s) => {
+        let m = 0;
+        s.forEach((i) => { const once = v[m]; m |= 1 << i; shap[i] += (v[m] - once) / SIRALAR.length; });
+      });
+      return { v, shap };
+    }
+    HASTALAR.forEach((p) => Object.assign(p, hazirla(p.h)));
+
+    const payHastaKap = kok.querySelector('[data-pay-hastalar]');
+    const payKunye = kok.querySelector('[data-pay-kunye]');
+    const paySatir = kok.querySelector('[data-pay-satirlar]');
+    const payMetin = kok.querySelector('[data-pay-metin]');
+    const payKip = [...kok.querySelectorAll('[data-pay-kip]')];
+    const payKaristir = kok.querySelector('[data-pay-karistir]');
+    let pH = 0, pKip = 'ort', pSira = [0, 1, 2, 3, 4];
+
+    payHastaKap.innerHTML = HASTALAR.map((p, i) => `<button type="button" class="im-chip" data-i="${i}" aria-pressed="${i === 0}">${p.ad}</button>`).join('');
+    const payHastaDugme = [...payHastaKap.children];
+
+    function payCiz() {
+      const p = HASTALAR[pH];
+      const taban = p.v[0];
+      const son = p.v[p.v.length - 1];
+      payKunye.textContent = SUTUN.map((s) => `${s.ad}: ${s.yaz(p.h)}`).join(' · ');
+      let sira, katki;
+      if (pKip === 'ort') {
+        sira = SUTUN.map((_, i) => i).sort((a, b) => Math.abs(p.shap[b]) - Math.abs(p.shap[a]));
+        katki = p.shap;
+      } else {
+        sira = pSira;
+        katki = SUTUN.map(() => 0);
+        let m = 0;
+        sira.forEach((i) => { const once = p.v[m]; m |= 1 << i; katki[i] = p.v[m] - once; });
+      }
+      const satir = (ad, alt, sol, gen, sayi, ek = '') =>
+        `<div class="im-pay"${ek.includes('data-uc') ? ' data-uc' : ''}><span class="ad">${ad}${alt ? `<small>${alt}</small>` : ''}</span><span class="yol"><span class="dolgu" ${ek} style="left:${sol}%;width:${gen}%"></span></span><span class="sayi">${sayi}</span></div>`;
+      let html = satir('Ortalama hasta', '', 0, taban * 100, '%' + Math.round(taban * 100), 'data-uc');
+      let kum = taban;
+      sira.forEach((i, n) => {
+        const d = katki[i];
+        const a = Math.min(kum, kum + d) * 100;
+        const g = Math.max(0.6, Math.abs(d) * 100);
+        html += satir(`${pKip === 'sira' ? n + 1 + '. ' : ''}${SUTUN[i].ad}`, SUTUN[i].yaz(p.h), a, g, (d >= 0 ? '+' : '−') + tr(Math.abs(d) * 100), d < 0 ? 'data-eksi' : '');
+        kum += d;
+      });
+      html += satir('Bu hasta', '', 0, son * 100, '%' + Math.round(son * 100), 'data-uc');
+      paySatir.innerHTML = html;
+      payKaristir.hidden = pKip !== 'sira';
+
+      const enb = sira.slice().sort((a, b) => Math.abs(katki[b]) - Math.abs(katki[a]))[0];
+      let m = `Model ortalama hastaya %${Math.round(taban * 100)}, bu hastaya %${Math.round(son * 100)} risk veriyor. Aradaki ${tr(Math.abs(son - taban) * 100)} puanlık fark, turuncu ve mavi çubukların toplamıdır; kuruşu kuruşuna (sağdaki sayılar puan cinsinden). `;
+      if (pKip === 'ort') {
+        m += `En büyük pay: ${SUTUN[enb].ad.toLowerCase()} (${katki[enb] >= 0 ? 'riski artırıyor' : 'riski azaltıyor'}). `;
+        if (pH === 1) m += 'Dikkat: Bu hasta seksen bir yaşında ve yaşı riski artırıyor; ama güçlü pompalayan kalbi bundan fazlasını geri alıyor. Genel önem sıralaması bunu size söyleyemezdi.';
+        else if (pH === 2) m += 'Tansiyonun payına bakın: Bu hastada yüksek tansiyon riski düşürüyor, çünkü kalbi zayıf. Hasta 2 için aynı sütun ters yönde çalışırdı. Pay, hastaya özeldir.';
+        else m += 'Şimdi "Tek bir sırayla" düğmesine basın ve aynı hastanın paylarının sıraya göre nasıl oynadığını görün.';
+      } else {
+        const fark = Math.abs(katki[4] - p.shap[4]) * 100;
+        m += `Sütunları şu sırayla açtık: ${sira.map((i) => SUTUN[i].ad.toLowerCase()).join(', ')}. Sırayı birkaç kez değiştirin: Toplam hiç değişmiyor, ama kimin ne kadar pay aldığı değişiyor. Bu sırada tansiyonun payı, bütün sıraların ortalamasından ${tr(fark)} puan farklı. Hangi sıra doğru? Hiçbiri. O yüzden yüz yirmi sıranın hepsini deneyip ortalamasını alıyoruz.`;
+      }
+      payMetin.textContent = m;
+    }
+    payHastaDugme.forEach((b) => b.addEventListener('click', () => { pH = Number(b.dataset.i); sec(payHastaDugme, b); payCiz(); }));
+    payKip.forEach((b) => b.addEventListener('click', () => { pKip = b.dataset.payKip; sec(payKip, b); payCiz(); }));
+    payKaristir.addEventListener('click', () => {
+      const onceki = pSira.join();
+      do { pSira = SIRALAR[Math.floor(Math.random() * SIRALAR.length)]; } while (pSira.join() === onceki);
+      payCiz();
+    });
+    payCiz();
+
+    /* ================= 2) NEREYE BAKTINIZ: ısı haritası ================= */
+    const tuval = kok.querySelector('[data-isi-tuval]');
+    const isiMetin = kok.querySelector('[data-isi-metin]');
+    const isiModel = [...kok.querySelectorAll('[data-isi-model]')];
+    const isiHaritaDugme = kok.querySelector('[data-isi-harita]');
+    const isiEtiketDugme = kok.querySelector('[data-isi-etiket]');
+    let iModel = 'a', iHarita = false, iKapali = false;
+    const LEZYON = { x: 318, y: 250, r: 46 };
+    const ETIKET = { x: 372, y: 22, w: 92, h: 34 };
+
+    function isiCiz() {
+      const c = tuval.getContext('2d');
+      const W = tuval.width, H = tuval.height;
+      c.fillStyle = '#0b0d10'; c.fillRect(0, 0, W, H);
+      // gövde
+      let g = c.createRadialGradient(W / 2, H / 2 + 20, 40, W / 2, H / 2 + 20, 300);
+      g.addColorStop(0, '#8b9097'); g.addColorStop(1, '#2a2d31');
+      c.fillStyle = g; c.beginPath(); c.ellipse(W / 2, H / 2 + 30, 215, 200, 0, 0, Math.PI * 2); c.fill();
+      // akciğerler
+      [[158, 212], [322, 212]].forEach(([x, y]) => {
+        g = c.createRadialGradient(x, y, 10, x, y, 125);
+        g.addColorStop(0, '#15181c'); g.addColorStop(0.75, '#24282d'); g.addColorStop(1, 'rgba(60,64,70,0)');
+        c.fillStyle = g; c.beginPath(); c.ellipse(x, y, 74, 128, 0, 0, Math.PI * 2); c.fill();
+      });
+      // kaburgalar
+      c.strokeStyle = 'rgba(200,205,212,0.16)'; c.lineWidth = 5;
+      for (let i = 0; i < 7; i++) {
+        const y = 108 + i * 34;
+        c.beginPath(); c.moveTo(88, y + 16); c.quadraticCurveTo(158, y - 16, 226, y + 6); c.stroke();
+        c.beginPath(); c.moveTo(392, y + 16); c.quadraticCurveTo(322, y - 16, 254, y + 6); c.stroke();
+      }
+      // omurga ve kalp gölgesi
+      c.fillStyle = 'rgba(190,195,202,0.32)'; c.fillRect(W / 2 - 13, 40, 26, 330);
+      c.fillStyle = 'rgba(175,180,188,0.5)'; c.beginPath(); c.ellipse(W / 2 + 26, 268, 58, 70, 0.25, 0, Math.PI * 2); c.fill();
+      // lezyon: sağ alt alanda bulanık yoğunluk
+      g = c.createRadialGradient(LEZYON.x, LEZYON.y, 4, LEZYON.x, LEZYON.y, LEZYON.r);
+      g.addColorStop(0, 'rgba(215,220,226,0.62)'); g.addColorStop(1, 'rgba(215,220,226,0)');
+      c.fillStyle = g; c.beginPath(); c.arc(LEZYON.x, LEZYON.y, LEZYON.r, 0, Math.PI * 2); c.fill();
+      // köşe etiketi
+      if (iKapali) {
+        c.fillStyle = '#0b0d10'; c.fillRect(ETIKET.x - 6, ETIKET.y - 6, ETIKET.w + 12, ETIKET.h + 12);
+      } else {
+        c.fillStyle = '#e9ecef'; c.fillRect(ETIKET.x, ETIKET.y, ETIKET.w, ETIKET.h);
+        c.fillStyle = '#0b0d10'; c.font = 'bold 15px ui-monospace, monospace'; c.textAlign = 'center'; c.textBaseline = 'middle';
+        c.fillText('PORTATİF', ETIKET.x + ETIKET.w / 2, ETIKET.y + ETIKET.h / 2 + 1);
+      }
+      // ısı haritası
+      if (iHarita) {
+        const leke = (x, y, r, guc) => {
+          const q = c.createRadialGradient(x, y, 2, x, y, r);
+          q.addColorStop(0, `rgba(255,60,20,${0.85 * guc})`); q.addColorStop(0.45, `rgba(255,190,30,${0.55 * guc})`); q.addColorStop(1, 'rgba(255,220,60,0)');
+          c.fillStyle = q; c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fill();
+        };
+        if (iModel === 'a') { leke(LEZYON.x, LEZYON.y, 86, 1); leke(180, 300, 50, 0.25); }
+        else if (!iKapali) { leke(ETIKET.x + ETIKET.w / 2, ETIKET.y + ETIKET.h / 2, 92, 1); leke(LEZYON.x, LEZYON.y, 46, 0.18); }
+        else { leke(150, 120, 70, 0.3); leke(330, 330, 60, 0.28); leke(240, 60, 60, 0.3); leke(LEZYON.x, LEZYON.y, 46, 0.2); }
+      }
+      // tahmin şeridi
+      const olas = iModel === 'a' ? (iKapali ? 91 : 92) : iKapali ? 38 : 94;
+      c.fillStyle = 'rgba(0,0,0,0.62)'; c.fillRect(0, H - 34, W, 34);
+      c.fillStyle = '#fff'; c.font = '600 15px system-ui, sans-serif'; c.textAlign = 'left'; c.textBaseline = 'middle';
+      c.fillText(`Model ${iModel.toUpperCase()}: Zatürre olasılığı %${olas}`, 12, H - 17);
+
+      let m;
+      if (!iHarita) m = `Model ${iModel.toUpperCase()} bu filme %${olas} zatürre diyor. Yalnızca bu sayıya bakarak iki modeli ayırt edemezsiniz; test kümesinde ikisinin skoru da aynı. Isı haritasını açın.`;
+      else if (iModel === 'a') m = iKapali
+        ? 'Etiket kapandı, Model A\'nın cevabı kıpırdamadı: Sıcak bölge hâlâ sağ alt alandaki bulanıklığın üstünde. Bir radyolog da oraya bakardı.'
+        : 'Model A\'nın sıcak bölgesi sağ alt alandaki bulanıklığın üstünde. Bir radyolog da oraya bakardı. Şimdi Model B\'ye geçin.';
+      else m = iKapali
+        ? 'Etiket kapanınca Model B\'nin güveni %94\'ten %38\'e düştü ve harita dağıldı: Yaslanacak bir şey bulamıyor. Model akciğeri hiç öğrenmemişti. "Portatif" etiketli filmler yatağından kalkamayan, yani daha ağır hastalardan çekilir; model hastalığı değil, filmin nerede çekildiğini okuyordu.'
+        : 'Model B\'nin sıcak bölgesi akciğerde değil, sağ üst köşedeki etikette. Aynı cevap, bambaşka bir gerekçe. "Köşedeki etiketi kapat" düğmesine basın ve ne olduğuna bakın.';
+      isiMetin.textContent = m;
+    }
+    isiModel.forEach((b) => b.addEventListener('click', () => { iModel = b.dataset.isiModel; sec(isiModel, b); isiCiz(); }));
+    isiHaritaDugme.addEventListener('click', () => { iHarita = !iHarita; isiHaritaDugme.setAttribute('aria-pressed', String(iHarita)); isiCiz(); });
+    isiEtiketDugme.addEventListener('click', () => { iKapali = !iKapali; isiEtiketDugme.setAttribute('aria-pressed', String(iKapali)); isiCiz(); });
+    isiCiz();
+
+    /* ================= 3) NE DEĞİŞSEYDİ: karşıt-olgusal ================= */
+    const ALAN = [
+      { k: 'gelir', ad: 'Aylık gelir', a: 30, b: 150, adim: 1, ilk: 55, w: 2.2, yaz: (v) => v + ' bin TL' },
+      { k: 'borc', ad: 'Aylık borç ödemesi', a: 0, b: 60, adim: 1, ilk: 28, w: -4, yaz: (v) => v + ' bin TL' },
+      { k: 'gecmis', ad: 'Kredi geçmişinin uzunluğu', a: 0, b: 20, adim: 1, ilk: 3, w: 9, yaz: (v) => v + ' yıl' },
+      { k: 'gecikme', ad: 'Son iki yılda geciken ödeme', a: 0, b: 5, adim: 1, ilk: 1, w: -45, yaz: (v) => v + ' kez' },
+      { k: 'yas', ad: 'Yaş', a: 20, b: 70, adim: 1, ilk: 27, w: 1.5, kilit: true, yaz: (v) => v + ' yaş' },
+    ];
+    const ESIK = 520;
+    const puan = (d) => 469.5 + ALAN.reduce((t, a) => t + a.w * d[a.k], 0);
+    const ILK = Object.fromEntries(ALAN.map((a) => [a.k, a.ilk]));
+    const durum = { ...ILK };
+    const kSurKap = kok.querySelector('[data-karsit-surguler]');
+    const kKarar = kok.querySelector('[data-karsit-karar]');
+    const kYollar = kok.querySelector('[data-karsit-yollar]');
+    kSurKap.innerHTML = ALAN.map(
+      (a) => `<label class="im-sur block"${a.kilit ? ' data-kilit' : ''}><span class="ust"><span>${a.ad}</span><span data-deger="${a.k}"></span></span><input type="range" min="${a.a}" max="${a.b}" step="${a.adim}" value="${a.ilk}" data-alan="${a.k}" aria-label="${a.ad}" /></label>`
+    ).join('');
+
+    function yollar() {
+      const p0 = puan(ILK);
+      const acik = ESIK - p0;
+      return ALAN.map((a) => {
+        const gerek = Math.ceil(Math.abs(acik / a.w) / a.adim) * a.adim;
+        const yeni = ILK[a.k] + Math.sign(a.w) * gerek;
+        const olur = yeni >= a.a && yeni <= a.b;
+        let cumle, not, tur = 'olur';
+        if (a.k === 'gelir') { cumle = `Aylık geliriniz ${gerek} bin TL daha fazla olsaydı`; not = 'Doğru, ama bir gecede yapılacak iş değil.'; }
+        if (a.k === 'borc') { cumle = `Aylık borç ödemeniz ${gerek} bin TL daha az olsaydı`; not = 'Elinizde: Bir borcu kapatıp yeniden başvurabilirsiniz.'; }
+        if (a.k === 'gecmis') { cumle = `Kredi geçmişiniz ${gerek} yıl daha uzun olsaydı`; not = 'Doğru, ama tek yolu beklemek.'; tur = 'ise-yaramaz'; }
+        if (a.k === 'gecikme') { cumle = 'Geciken tek ödemeniz olmasaydı'; not = 'Geçmişi değiştiremezsiniz; ama bundan sonrası için en açık öğüt bu.'; }
+        if (a.k === 'yas') { cumle = `Yaşınız ${yeni} olsaydı`; not = 'Matematik olarak doğru, insan olarak anlamsız. Kimse yaşını değiştiremez.'; tur = 'ise-yaramaz'; }
+        return { cumle, not, tur, olur };
+      }).filter((y) => y.olur);
+    }
+    function karsitCiz() {
+      ALAN.forEach((a) => { kSurKap.querySelector(`[data-deger="${a.k}"]`).textContent = a.yaz(durum[a.k]); });
+      const p = puan(durum);
+      const onay = p >= ESIK;
+      const degisen = ALAN.filter((a) => durum[a.k] !== ILK[a.k]).length;
+      let m = `<b>Puan ${Math.round(p)}, eşik ${ESIK}: ${onay ? 'Onaylandı.' : 'Reddedildi.'}</b> `;
+      if (!degisen) m += `Eşiğin ${Math.round(ESIK - p)} puan altında. Banka "puanınız yetmedi" derse bu doğru ama işe yaramaz bir cevaptır. Aşağıdaki cümlelerin her biri aynı kararın başka bir açıklaması.`;
+      else if (onay) m += `${degisen === 1 ? 'Tek bir' : degisen} şeyi değiştirdiniz ve karar döndü. Kendinize sorun: Bu değişikliği gerçek hayatta bu kişi yapabilir mi, ne kadar sürede?`;
+      else m += `${degisen === 1 ? 'Tek bir' : degisen} şeyi değiştirdiniz, hâlâ ${Math.round(ESIK - p)} puan eksik.`;
+      kKarar.innerHTML = m;
+      kYollar.innerHTML = yollar().map((y) => `<div class="im-yol" data-tur="${y.tur}">${y.cumle} krediniz onaylanırdı.<small>${y.not}</small></div>`).join('');
+    }
+    kSurKap.addEventListener('input', (e) => {
+      const el = e.target.closest('[data-alan]');
+      if (!el) return;
+      durum[el.dataset.alan] = Number(el.value);
+      karsitCiz();
+    });
+    kok.querySelector('[data-karsit-sifirla]').addEventListener('click', () => {
+      Object.assign(durum, ILK);
+      kSurKap.querySelectorAll('[data-alan]').forEach((el) => { el.value = ILK[el.dataset.alan]; });
+      karsitCiz();
+    });
+    karsitCiz();
+
+    /* ================= 4) HERKESE BÖYLE Mİ: hedef seçimi ve adalet ================= */
+    const ra = mulberry(1319);
+    const nrm = () => Math.sqrt(-2 * Math.log(1 - ra())) * Math.cos(2 * Math.PI * ra());
+    const NUFUS = [];
+    for (let i = 0; i < 2000; i++) {
+      const b = ra() < 0.35;
+      // hastalık yükü: süregen hastalık sayısı benzeri, iki grupta aynı dağılım
+      const yuk = Math.max(0, Math.round(-Math.log(1 - ra()) * 1.6 + 0.3 * nrm()));
+      const harcama = Math.max(0, (yuk + 0.6) * (b ? 0.62 : 1) * Math.exp(0.35 * nrm()));
+      NUFUS.push({ b, yuk, harcama, yukSkor: yuk + 0.45 * nrm() });
+    }
+    const B_PAY = NUFUS.filter((h) => h.b).length / NUFUS.length;
+    const aSatir = kok.querySelector('[data-adalet-satirlar]');
+    const aMetin = kok.querySelector('[data-adalet-metin]');
+    const aSurgu = kok.querySelector('[data-adalet-surgu]');
+    const aYer = kok.querySelector('[data-adalet-yer]');
+    const aHedef = [...kok.querySelectorAll('[data-adalet-hedef]')];
+    let hedef = 'harcama';
+
+    function adaletCiz() {
+      const oran = Number(aSurgu.value) / 100;
+      const n = Math.round(NUFUS.length * oran);
+      aYer.textContent = `${n} kişi (her yüz hastadan ${aSurgu.value})`;
+      const anahtar = hedef === 'harcama' ? 'harcama' : 'yukSkor';
+      const sirali = NUFUS.slice().sort((x, y) => y[anahtar] - x[anahtar]);
+      const giren = sirali.slice(0, n);
+      const gB = giren.filter((h) => h.b);
+      const gA = giren.filter((h) => !h.b);
+      const ort = (l) => (l.length ? l.reduce((t, h) => t + h.yuk, 0) / l.length : 0);
+      const bPay = gB.length / n;
+      // gerçekten en hasta n kişiden kaçı programa girebildi (grup bazında yakalama oranı)
+      const enHasta = NUFUS.slice().sort((x, y) => y.yuk - x.yuk).slice(0, n);
+      const girenKume = new Set(giren);
+      const yakala = (b) => { const l = enHasta.filter((h) => h.b === b); return l.length ? l.filter((h) => girenKume.has(h)).length / l.length : 0; };
+      const cubuk = (ad, deger, yuzde, b, cizgi) =>
+        `<div class="im-ad"><div class="ust"><span>${ad}</span><b>${deger}</b></div><div class="yol"><span class="dolgu"${b ? ' data-b' : ''} style="width:${kisit(yuzde, 0, 100)}%"></span>${cizgi != null ? `<span class="cizgi" style="left:${cizgi}%"></span>` : ''}</div></div>`;
+      aSatir.innerHTML =
+        cubuk('Programa girenler içinde B grubunun payı', '%' + Math.round(bPay * 100), bPay * 100, true, B_PAY * 100) +
+        cubuk('Programa giren A hastasının ortalama hastalık sayısı', tr(ort(gA)), (ort(gA) / 10) * 100, false) +
+        cubuk('Programa giren B hastasının ortalama hastalık sayısı', tr(ort(gB)), (ort(gB) / 10) * 100, true) +
+        cubuk('En hasta A hastalarından programa girebilen', '%' + Math.round(yakala(false) * 100), yakala(false) * 100, false) +
+        cubuk('En hasta B hastalarından programa girebilen', '%' + Math.round(yakala(true) * 100), yakala(true) * 100, true);
+      let m = `B grubu nüfusun %${Math.round(B_PAY * 100)} kadarı (ilk çubuktaki siyah çizgi). `;
+      if (hedef === 'harcama') m += `Model harcamayı tahmin edince programa girenlerin yalnızca %${Math.round(bPay * 100)} kadarı B grubundan. Daha kötüsü: İçeri girebilen B hastası, içeri giren A hastasından daha hasta (${tr(ort(gB))} hastalığa karşı ${tr(ort(gA))}). Aynı kapıdan geçmek için B grubundan olanın daha hasta olması gerekiyor. Modelin girdilerinde grup bilgisi yok; hata hedefin seçiminde.`;
+      else m += `Model hastalık yükünü tahmin edince B grubunun payı %${Math.round(bPay * 100)} oldu ve içeri giren iki grubun hastalık ortalaması birbirine yaklaştı (${tr(ort(gA))} ve ${tr(ort(gB))}). Algoritmanın tek satırı değişmedi; yalnızca ona neyi tahmin edeceğini söyleyen sütun değişti.`;
+      aMetin.textContent = m;
+    }
+    aSurgu.addEventListener('input', adaletCiz);
+    aHedef.forEach((b) => b.addEventListener('click', () => { hedef = b.dataset.adaletHedef; sec(aHedef, b); adaletCiz(); }));
+    adaletCiz();
+  }
+</script>
