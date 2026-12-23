@@ -9,7 +9,7 @@ import { getCollection } from 'astro:content';
 const weeks = await getWeeksSorted();
 const firstWeeks = weeks.slice(0, 3);
 const announcements = (await getCollection('announcements'))
-  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
+  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime() || Number(b.data.pinned) - Number(a.data.pinned))
   .slice(0, 2);
 
 const pillars = [
