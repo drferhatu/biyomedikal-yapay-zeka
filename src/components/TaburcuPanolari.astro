@@ -47,12 +47,6 @@ const mlops = [
   ['📈', 'İzle', 'Kayma nöbetçisi ve hata oranı her gün takip edilir.'],
   ['🔄', 'Yenile', 'Alarm çalınca yeni veriyle eğitilir ya da eski sürüme dönülür.'],
 ];
-const yazitura = [
-  ['🙋', 'Soru sorulur', '100 kişiye "sigara içiyor musun?" diye soruyoruz. Gerçekte 30 kişi içiyor.'],
-  ['🪙', 'Para gizlice atılır', 'Tura gelen doğruyu söyler. Yazı gelen parayı yeniden atar ve ne çıkarsa onu söyler.'],
-  ['📋', 'Cevaplar toplanır', 'Yaklaşık 40 "evet" gelir. 15\'i doğru söyleyenlerden, 25\'i paradan.'],
-  ['🧮', 'Gürültü ayıklanır', '40\'tan 25\'i çıkarır, ikiyle çarparız: 30. Topluluğun gerçeği ortaya çıktı.'],
-];
 const ruhsat = [
   ['🇪🇺', 'Avrupa', 'Yapay Zekâ Yasası sistemleri riskine göre ayırır. Hastalık teşhis eden modellerin çoğu "yüksek riskli" sayılır: Veri kalitesi, insan gözetimi ve kayıt tutma şart olur. Tıbbi cihazlarda bu kurallar 2 Ağustos 2028\'de başlıyor.'],
   ['🇺🇸', 'Amerika', 'İzni FDA verir. Üretici, modelde ileride neyi nasıl değiştireceğini baştan yazıp onaylatabilir. Plana uyduğu sürece her güncellemede yeniden başvurmaz.'],
@@ -80,7 +74,7 @@ const donem = [
   ['🗣️', '12–13', 'Neden diye sorduk', 'Modele hesap sorduk, herkese adil mi diye baktık.'],
   ['🎓', '14', 'Taburcu ettik', 'Modeli gerçek hayata nasıl göndereceğimizi konuştuk.'],
 ];
-const basliklar = ['Beş durak', 'Karanlık oda, aydınlık koridor', 'Dört basamak', 'Dünya yerinde durmuyor', 'Kayma nöbetçisi', 'İki ünlü yanılgı', 'Modelin prospektüsü', 'Veri evde kalır, model gezer', 'Federe öğrenme, adım adım', 'Yazı tura ile sır saklamak', 'MLOps: Modelin bakım servisi', 'Modelin ruhsatı', 'Taburcu belgesi', 'Dönemin haritası', 'Dersten sonra: Kaggle', 'Son iş: Rapor'];
+const basliklar = ['Beş durak', 'Karanlık oda, aydınlık koridor', 'Dört basamak', 'Dünya yerinde durmuyor', 'Kayma nöbetçisi', 'İki ünlü yanılgı', 'Modelin prospektüsü', 'Veri evde kalır, model gezer', 'Federe öğrenme, adım adım', 'Yazı tura ile sır saklamak', 'Sır saklandı, sayı nasıl bulundu?', 'MLOps: Modelin bakım servisi', 'Modelin ruhsatı', 'Taburcu belgesi', 'Dönemin haritası', 'Dersten sonra: Kaggle', 'Son iş: Rapor'];
 ---
 <div class="tp" id="tp">
   <div class="tp-ust">
@@ -196,16 +190,40 @@ const basliklar = ['Beş durak', 'Karanlık oda, aydınlık koridor', 'Dört bas
 
   <section class="tp-p" data-p>
     <header><b>10</b><h3>{basliklar[9]}</h3></header>
-    <p class="tp-tek">Hastaneden yalnızca sayılar çıksa bile, meraklı biri o sayılardan tek bir hastanın izini sürebilir. Bunu önlemenin yolu, cevaba ölçülü bir belirsizlik katmaktır. Mantığını en iyi, utandıran bir soruyu yazı tura ile sormak anlatır.</p>
-    <ol class="tp-hat">
-      {yazitura.map(([e, a, d]) => <li><i>{e}</i><div><strong>{a}</strong><span>{d}</span></div></li>)}
-    </ol>
-    <p class="tp-sonuc">Topluluğu öğrendik, <em>kimsenin sırrını öğrenmedik.</em></p>
-    <p class="tp-anlat">"Evet" diyen herkes "bana para öyle dedirtti" diyebilir. Buna diferansiyel mahremiyet deniyor. Bedeli de var: Ne kadar çok gürültü katarsanız kişi o kadar iyi saklanır, ama sonuç o kadar bulanıklaşır. Amerika, 2020 nüfus sayımının sonuçlarını bu yöntemle yayımladı.</p>
+    <p class="tp-tek">100 kişiye "Sigara içiyor musun?" diye soracağız. Kaç kişinin içtiğini öğrenmek istiyoruz ama kimsenin sırrını açığa çıkarmak istemiyoruz. İsim yazmamak yetmez: Meraklı biri cevapları başka kayıtlarla karşılaştırıp kişiyi bulabilir. O yüzden herkese bir madeni para veriyoruz ve "sonucu bize gösterme" diyoruz.</p>
+    <div class="tp-agac">
+      <div class="tp-dal d1"><strong>🪙 İlk atış tura</strong><span>Doğruyu söyle. İçiyorsan "Evet", içmiyorsan "Hayır" de.</span></div>
+      <div class="tp-dal d2"><strong>🪙 İlk atış yazı</strong><span>Gerçeği unut, parayı bir daha at. Cevabını para versin:</span>
+        <div class="tp-ikiz"><b>Tura → "Evet"</b><b>Yazı → "Hayır"</b></div></div>
+    </div>
+    <div class="tp-iki">
+      <div class="tp-kutu"><i>👨‍🦳</i><strong>Ali Amca sigara içiyor</strong><span>İlk atışta tura geldi, doğruyu söyledi: "Evet."</span></div>
+      <div class="tp-kutu"><i>🧔</i><strong>Veli Amca hiç içmedi</strong><span>Önce yazı, sonra tura geldi. Para öyle dediği için o da "Evet" dedi.</span></div>
+    </div>
+    <p class="tp-anlat">Kâğıtlarda iki tane "Evet" var ve hangisinin gerçek olduğunu kesin olarak bilemeyiz. Biri Ali Amca'ya hesap sorsa, "bana para öyle dedirtti" der ve kimse aksini kanıtlayamaz. Cevaba bilerek kattığımız bu şansa gürültü, yönteme de diferansiyel mahremiyet deniyor.</p>
   </section>
 
   <section class="tp-p" data-p>
     <header><b>11</b><h3>{basliklar[10]}</h3></header>
+    <p class="tp-tek">Diyelim ki 100 kişinin gerçekte 30'u sigara içiyor. Biz bunu bilmiyoruz, elimizde yalnızca "Evet" ve "Hayır" yazan kâğıtlar var. Ama paranın nasıl davrandığını biliyoruz: Yarı yarıya. Hesabı bu bilgiyle geriye doğru sararız.</p>
+    <div class="tp-serit" role="img" aria-label="100 cevabın dağılımı: 15 gerçek evet, 25 paradan gelen evet, 60 hayır">
+      <span class="s1" style="--g:15"><b>15</b></span><span class="s2" style="--g:25"><b>25</b></span><span class="s3" style="--g:60"><b>60 "Hayır"</b></span>
+    </div>
+    <ol class="tp-hesap">
+      <li><b>15</b><span>Yaklaşık 50 kişiye tura gelir ve doğruyu söylerler. Sigara içen 30 kişinin de yarısı bu gruba düşer. Buradan 15 "Evet" çıkar.</span></li>
+      <li><b>25</b><span>Öbür 50 kişiye yazı gelir, ikinci atışta yarısı "Evet" der. Buradan 25 "Evet" çıkar ve sigarayla hiçbir ilgisi yoktur.</span></li>
+      <li><b>40 − 25 = 15</b><span>Toplam 40 "Evet" saydık. Paradan geldiğini bildiğimiz 25'i çıkarırız, geriye doğruyu söyleyen içiciler kalır.</span></li>
+      <li><b>15 × 2 = 30</b><span>Bu 15 kişi grubun yalnızca yarısından geldi. İkiyle çarpınca bütün grubu buluruz: 30 kişi.</span></li>
+    </ol>
+    <div class="tp-dene">
+      <button type="button" data-anket="100">🪙 100 kişiye sor</button><button type="button" data-anket="10000">🪙 10.000 kişiye sor</button>
+      <p data-anket-sonuc aria-live="polite">Bir de gerçekten deneyelim. Düğmeye birkaç kez basın, tahmin ne kadar oynuyor?</p>
+    </div>
+    <p class="tp-anlat">Gizliliğin bedeli bu oynamadır. Az kişiyle sorarsanız tahmin epey şaşar, kalabalık büyüdükçe gürültü birbirini götürür. Apple, en çok hangi emojinin kullanıldığını telefonlardan buna benzer bir yolla öğreniyor. Amerika da 2020 nüfus sayımının sonuçlarını, kimse geri bulunamasın diye gürültü katarak yayımladı.</p>
+  </section>
+
+  <section class="tp-p" data-p>
+    <header><b>12</b><h3>{basliklar[11]}</h3></header>
     <p class="tp-tek">Araba almak bir gün sürer, onu yolda tutmak yıllar. Yağı değişir, muayenesi yapılır, servis defterine ne yapıldığı yazılır. Modeli eğitmek de işin araba alma kısmıdır. Onu her gün güvenle çalıştıran bakım düzenine MLOps deniyor.</p>
     <ol class="tp-hat">
       {mlops.map(([e, a, d]) => <li><i>{e}</i><div><strong>{a}</strong><span>{d}</span></div></li>)}
@@ -219,7 +237,7 @@ const basliklar = ['Beş durak', 'Karanlık oda, aydınlık koridor', 'Dört bas
   </section>
 
   <section class="tp-p" data-p>
-    <header><b>12</b><h3>{basliklar[11]}</h3></header>
+    <header><b>13</b><h3>{basliklar[12]}</h3></header>
     <p class="tp-tek">Yeni bir ilacı, işe yaradığını düşündüğünüz için eczaneye koyamazsınız. Önce birinin inceleyip izin vermesi gerekir. Hastaya dokunan modelde de durum aynıdır. Kuralı koyan yere göre değişir ama sorulan soru hep birdir: Bu model yanılırsa kime ne olur?</p>
     <div class="tp-uc">
       {ruhsat.map(([e, a, d]) => <div class="tp-kutu"><i>{e}</i><strong>{a}</strong><span>{d}</span></div>)}
@@ -228,7 +246,7 @@ const basliklar = ['Beş durak', 'Karanlık oda, aydınlık koridor', 'Dört bas
   </section>
 
   <section class="tp-p" data-p>
-    <header><b>13</b><h3>{basliklar[12]}</h3></header>
+    <header><b>14</b><h3>{basliklar[13]}</h3></header>
     <p class="tp-tek">Hasta taburcu olurken hekim bir belge imzalar ve "ben buna kefilim" der. Şimdi siz kendi modelinizin hekimisiniz. Raporunuzu düşünün ve gönlünüzün rahat olduğu satırları işaretleyin. Boş kalan satır ayıp değildir, rapora yazılacak bir sonraki cümledir.</p>
     <div class="tp-belge">
       {belge.map((b) => <label><input type="checkbox" data-onay /><span>{b}</span></label>)}
@@ -237,7 +255,7 @@ const basliklar = ['Beş durak', 'Karanlık oda, aydınlık koridor', 'Dört bas
   </section>
 
   <section class="tp-p" data-p>
-    <header><b>14</b><h3>{basliklar[13]}</h3></header>
+    <header><b>15</b><h3>{basliklar[14]}</h3></header>
     <p class="tp-tek">Eylülde bir tablonun eksik hücrelerine bakarak başladık, bugün bir modeli hastaneden uğurluyoruz. Arada geçtiğimiz yol şöyleydi:</p>
     <ol class="tp-hat donem">
       {donem.map(([e, h, a, d]) => <li><i>{e}</i><div><small>Hafta {h}</small><strong>{a}</strong><span>{d}</span></div></li>)}
@@ -246,7 +264,7 @@ const basliklar = ['Beş durak', 'Karanlık oda, aydınlık koridor', 'Dört bas
   </section>
 
   <section class="tp-p" data-p>
-    <header><b>15</b><h3>{basliklar[14]}</h3></header>
+    <header><b>16</b><h3>{basliklar[15]}</h3></header>
     <p class="tp-tek">Yemek yapmayı en iyi, iyi bir aşçının mutfağına girip yanında pişirerek öğrenirsiniz. Kaggle veri bilimcilerin böyle bir mutfağıdır. Binlerce veri seti vardır ve çoğunun yanında, o veriyle daha önce çalışmış insanların defterleri açık durur.</p>
     <ol class="tp-hat">
       {kaggle.map(([e, a, d]) => <li><i>{e}</i><div><strong>{a}</strong><span>{d}</span></div></li>)}
@@ -258,7 +276,7 @@ const basliklar = ['Beş durak', 'Karanlık oda, aydınlık koridor', 'Dört bas
   </section>
 
   <section class="tp-p" data-p>
-    <header><b>16</b><h3>{basliklar[15]}</h3></header>
+    <header><b>17</b><h3>{basliklar[16]}</h3></header>
     <p class="tp-tek">Geriye tek bir iş kaldı. LaTeX ile yazdığınız raporun PDF'sini aşağıdaki iki tarih arasında Turnitin'deki ders sınıfına yükleyeceksiniz.</p>
     <div class="tp-takvim">
       <div><small>Açılış</small><strong>28</strong><span>Aralık 2026<br/>Pazartesi</span></div>
@@ -336,6 +354,23 @@ const basliklar = ['Beş durak', 'Karanlık oda, aydınlık koridor', 'Dört bas
   .tp-zincir { display: grid; gap: .3em; margin: .4em 0; }
   .tp-zincir b { background: var(--color-paper-2); border-radius: .4em; padding: .3em; font-weight: 600; font-size: .92em; }
   .tp-zincir .s { background: var(--t); color: #fff; }
+  .tp-agac { display: grid; gap: .8em; }
+  .tp-dal { border-radius: 1em; padding: .8em 1em; border: 2px solid var(--color-accent); background: var(--color-accent-soft); }
+  .tp-dal.d2 { border-color: var(--t); background: color-mix(in srgb, var(--t) 9%, var(--color-paper)); }
+  .tp-dal span { color: var(--color-ink-2); line-height: 1.4; display: block; margin-top: .25em; }
+  .tp-ikiz { display: grid; grid-template-columns: 1fr 1fr; gap: .5em; margin-top: .5em; }
+  .tp-ikiz b { background: var(--color-paper); border-radius: .5em; padding: .35em; text-align: center; font-weight: 600; }
+  .tp-serit { display: flex; border-radius: .7em; overflow: hidden; }
+  .tp-serit span { flex: var(--g) 0 0; min-width: 0; padding: .5em .2em; text-align: center; color: #fff; }
+  .tp-serit .s1 { background: #0f766e; } .tp-serit .s2 { background: #c2410c; } .tp-serit .s3 { background: var(--color-line-2); color: var(--color-ink); }
+  .tp-hesap { display: grid; gap: .6em; }
+  .tp-hesap li { border: 1px solid var(--color-line-2); border-radius: .8em; padding: .6em .9em; }
+  .tp-hesap b { font-family: var(--font-mono); font-size: 1.15em; color: var(--color-brand); }
+  .tp-hesap li:nth-child(1) b { color: var(--color-accent); } .tp-hesap li:nth-child(2) b { color: var(--t); }
+  .tp-hesap span { display: block; color: var(--color-ink-2); font-size: .95em; line-height: 1.4; }
+  .tp-dene { display: flex; flex-wrap: wrap; gap: .6em; align-items: center; }
+  .tp-dene button { background: var(--color-brand); color: #fff; border: 0; border-radius: .6em; padding: .6em 1em; font-weight: 600; font-size: 1em; }
+  .tp-dene p { flex: 1 1 16em; min-height: 3em; line-height: 1.45; color: var(--color-ink); }
   .tp-kart { border: 2px solid var(--color-ink-3); border-radius: 1em; overflow: hidden; }
   .tp .tp-kart-ad { background: var(--color-brand); color: #fff; padding: .7em 1em; font-weight: 700; font-size: 1.1em; }
   .tp-kart-ad small { color: inherit; opacity: .8; margin-left: .5em; }
@@ -364,6 +399,7 @@ const basliklar = ['Beş durak', 'Karanlık oda, aydınlık koridor', 'Dört bas
   @media (min-width: 700px) {
     .tp-uc { grid-template-columns: repeat(3, 1fr); } .tp-iki { grid-template-columns: 1fr 1fr; }
     .tp-kart dl { grid-template-columns: 1fr 1fr; }
+    .tp-agac, .tp-hesap { grid-template-columns: 1fr 1fr; }
     .tp-hat { grid-auto-flow: column; grid-auto-columns: 1fr; }
     .tp-hat li { flex-direction: column; text-align: center; gap: .5em; padding: 0 .3em; }
     .tp-hat li:not(:last-child)::after { left: 50%; top: 1.6em; width: 100%; height: 3px; }
@@ -459,6 +495,16 @@ const basliklar = ['Beş durak', 'Karanlık oda, aydınlık koridor', 'Dört bas
     };
     $('[data-e1]').setAttribute('d', egri(M));
     surgu.addEventListener('input', ciz); ciz();
+
+    // Yazı tura anketi: gerçek oran %30, her basışta yeniden çekilir.
+    kok.querySelectorAll<HTMLButtonElement>('[data-anket]').forEach((d) => d.addEventListener('click', () => {
+      const n = Number(d.dataset.anket), icen = n * 0.3, sayi = (x: number) => x.toLocaleString('tr-TR');
+      let evet = 0;
+      for (let k = 0; k < n; k++) if (Math.random() < 0.5 ? k < icen : Math.random() < 0.5) evet++;
+      const tahmin = (evet - n / 4) * 2;
+      $('[data-anket-sonuc]').textContent = `${sayi(evet)} "Evet" geldi. (${sayi(evet)} − ${sayi(n / 4)}) × 2 = ${sayi(tahmin)}. Gerçek sayı ${sayi(icen)} idi, 100 kişide ${sayi(Math.round(Math.abs(tahmin - icen) / n * 1000) / 10)} kişi şaştık.`;
+      if (acik()) sigdir();
+    }));
 
     const onaylar = Array.from(kok.querySelectorAll<HTMLInputElement>('[data-onay]'));
     const muhur = () => {
