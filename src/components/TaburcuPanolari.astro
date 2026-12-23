@@ -31,6 +31,12 @@ const kart = [
   ['⚖️', 'Kimde zayıf?', 'Kadın, erkek, genç ve yaşlı için sonuçlar ayrı ayrı verilir.'],
   ['⏰', 'Ne zaman yeniden bakılır?', 'Altı ayda bir ya da kayma alarmı çaldığında yeniden sınanır.'],
 ];
+const federe = [
+  ['📤', '1. Model dağıtılır', 'Merkez, modelin birer kopyasını bütün hastanelere aynı anda yollar.'],
+  ['🏥', '2. Yerinde öğrenir', 'Her hastane kopyayı kendi hastasıyla eğitir. Veri binadan çıkmaz.'],
+  ['📥', '3. Ders geri döner', 'Hastane merkeze hasta kaydını değil, modelde değişen sayıları gönderir.'],
+  ['🧮', '4. Ortalama alınır', 'Merkez bu sayıları birleştirir. Hastası çok olanın sözü biraz daha ağır basar.'],
+];
 const belge = [
   'Test kümesine yalnızca en sonda, bir kez baktım.',
   'Aynı hastanın kaydı hem eğitimde hem testte bulunmuyor.',
@@ -47,7 +53,7 @@ const donem = [
   ['🗣️', '12–13', 'Neden diye sorduk', 'Modele hesap sorduk, herkese adil mi diye baktık.'],
   ['🎓', '14', 'Taburcu ettik', 'Modeli gerçek hayata nasıl göndereceğimizi konuştuk.'],
 ];
-const basliklar = ['Beş durak', 'Karanlık oda, aydınlık koridor', 'Dört basamak', 'Dünya yerinde durmuyor', 'Kayma nöbetçisi', 'İki ünlü yanılgı', 'Modelin prospektüsü', 'Veri evde kalır, model gezer', 'Taburcu belgesi', 'Dönemin haritası', 'Son iş: Rapor'];
+const basliklar = ['Beş durak', 'Karanlık oda, aydınlık koridor', 'Dört basamak', 'Dünya yerinde durmuyor', 'Kayma nöbetçisi', 'İki ünlü yanılgı', 'Modelin prospektüsü', 'Veri evde kalır, model gezer', 'Federe öğrenme, adım adım', 'Taburcu belgesi', 'Dönemin haritası', 'Son iş: Rapor'];
 ---
 <div class="tp" id="tp">
   <div class="tp-ust">
@@ -150,6 +156,19 @@ const basliklar = ['Beş durak', 'Karanlık oda, aydınlık koridor', 'Dört bas
 
   <section class="tp-p" data-p>
     <header><b>9</b><h3>{basliklar[8]}</h3></header>
+    <p class="tp-tek">Dört aşçı düşünün. Ortak bir çorba tarifi geliştirecekler ama kimse mutfağındaki malzemeyi göstermek istemiyor. Herkes aynı tarifi kendi mutfağında pişirir, yalnızca "tuzunu biraz azalttım" gibi notunu paylaşır. Notlar birleşir, tarif güzelleşir. Federe öğrenme de böyle işler.</p>
+    <ol class="tp-hat">
+      {federe.map(([e, a, d]) => <li><i>{e}</i><div><strong>{a}</strong><span>{d}</span></div></li>)}
+    </ol>
+    <p class="tp-don">↻ Yeni model yeniden dağıtılır ve bu tur, model artık gelişmeyene kadar döner.</p>
+    <div class="tp-iki">
+      <div class="tp-kutu iyi"><strong>👍 Ne kazandırır?</strong><span>Küçük hastane de büyük bir modelden yararlanır. Nadir hastalıkta tek başına yetmeyen hasta sayısı, birlikte yeter hâle gelir.</span></div>
+      <div class="tp-kutu kotu"><strong>⚠️ Nerede zorlanır?</strong><span>Hastanelerin cihazı ve hastası birbirine benzemezse ortalama kimseye tam uymaz. Paylaşılan sayılar da ayrıca korunmalıdır.</span></div>
+    </div>
+  </section>
+
+  <section class="tp-p" data-p>
+    <header><b>10</b><h3>{basliklar[9]}</h3></header>
     <p class="tp-tek">Hasta taburcu olurken hekim bir belge imzalar ve "ben buna kefilim" der. Şimdi siz kendi modelinizin hekimisiniz. Raporunuzu düşünün ve gönlünüzün rahat olduğu satırları işaretleyin. Boş kalan satır ayıp değildir, rapora yazılacak bir sonraki cümledir.</p>
     <div class="tp-belge">
       {belge.map((b) => <label><input type="checkbox" data-onay /><span>{b}</span></label>)}
@@ -158,7 +177,7 @@ const basliklar = ['Beş durak', 'Karanlık oda, aydınlık koridor', 'Dört bas
   </section>
 
   <section class="tp-p" data-p>
-    <header><b>10</b><h3>{basliklar[9]}</h3></header>
+    <header><b>11</b><h3>{basliklar[10]}</h3></header>
     <p class="tp-tek">Eylülde bir tablonun eksik hücrelerine bakarak başladık, bugün bir modeli hastaneden uğurluyoruz. Arada geçtiğimiz yol şöyleydi:</p>
     <ol class="tp-hat donem">
       {donem.map(([e, h, a, d]) => <li><i>{e}</i><div><small>Hafta {h}</small><strong>{a}</strong><span>{d}</span></div></li>)}
@@ -167,7 +186,7 @@ const basliklar = ['Beş durak', 'Karanlık oda, aydınlık koridor', 'Dört bas
   </section>
 
   <section class="tp-p" data-p>
-    <header><b>11</b><h3>{basliklar[10]}</h3></header>
+    <header><b>12</b><h3>{basliklar[11]}</h3></header>
     <p class="tp-tek">Geriye tek bir iş kaldı. LaTeX ile yazdığınız raporun PDF'sini aşağıdaki iki tarih arasında Turnitin'deki ders sınıfına yükleyeceksiniz.</p>
     <div class="tp-takvim">
       <div><small>Açılış</small><strong>28</strong><span>Aralık 2026<br/>Pazartesi</span></div>
