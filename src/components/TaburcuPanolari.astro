@@ -1,102 +1,104 @@
 ---
 /**
- * Hafta 14: dersi az sözle anlatan büyük panolar. "Sınıfta göster" ile tam ekran, tek tek ilerler
+ * Hafta 14: dersi görsel ve kısa anlatımla yürüten panolar. "Sunum Modu" ile tam ekran, tek tek ilerler
  * (ok tuşları, boşluk, Esc). Sunum kipi olmadan da telefonda alt alta okunur.
  */
 import { href } from '@/lib/site';
 
 const duraklar = [
-  ['🔬', 'Laboratuvar', 'Kendi verimizde iyi'],
-  ['🏥', 'Başka hastane', 'Yabancı hastada da iyi mi?'],
-  ['🤫', 'Sessiz deneme', 'Çalışır, kimse görmez'],
-  ['🩺', 'Kullanım', 'Hekimin yanında'],
-  ['📈', 'İzlem', 'Hâlâ iyi mi?'],
+  ['🔬', 'Laboratuvar', 'Model kendi verimizle eğitilir ve ilk sınavını burada verir.'],
+  ['🏥', 'Başka hastane', 'Hiç görmediği hastalarda da aynı başarıyı gösteriyor mu, bakılır.'],
+  ['🤫', 'Sessiz deneme', 'Model gerçek hastada çalışır ama sonucu hekime gösterilmez, yalnızca kaydedilir.'],
+  ['🩺', 'Kullanım', 'Sonuç artık hekimin ekranındadır. Kararı yine hekim verir.'],
+  ['📈', 'İzlem', 'Model her ay yeniden ölçülür, çünkü bugün iyi olan yarın bozulabilir.'],
 ];
 const basamaklar = [
-  ['🏠', 'Aynı hastane', 'Ayırdığınız test kümesi', 'İç doğrulama'],
-  ['📅', 'Aynı hastane, sonraki yıl', 'Zaman geçince ne oluyor?', 'Zamansal doğrulama'],
-  ['🚌', 'Başka şehir', 'Başka cihaz, başka hekim', 'Dış doğrulama'],
-  ['🌍', 'Başka ülke', 'Başka nüfus, başka düzen', 'Dış doğrulama'],
+  ['🏠', 'Aynı hastane', 'Verinin bir kısmını kenara ayırıp modeli onda deneriz. Dönem projesinde istediğimiz de buydu.', 'İç doğrulama'],
+  ['📅', 'Aynı hastane, sonraki yıl', 'Geçen yılın hastasıyla eğitir, bu yılın hastasıyla sınarız. Zaman geçince ne olduğunu görürüz.', 'Zamansal doğrulama'],
+  ['🚌', 'Başka şehir', 'Cihaz farklıdır, hekimin alışkanlığı farklıdır. Model ezber yaptıysa burada ortaya çıkar.', 'Dış doğrulama'],
+  ['🌍', 'Başka ülke', 'Nüfus da sağlık düzeni de değişir. Buradan geçen modele gönül rahatlığıyla bakarız.', 'Dış doğrulama'],
 ];
 const kaymalar = [
-  ['👵', 'Gelen kişi değişti', 'Mahalleye huzurevi açıldı. Hastalar artık daha yaşlı.', 'Kovaryat kayması'],
-  ['🌡️', 'Hastalığın sıklığı değişti', 'Kış geldi. Yüz kişide iki zatürre vardı, şimdi on.', 'Etiket kayması'],
-  ['📖', 'Kural değişti', 'Yeni ilaç çıktı. Aynı tahlil artık aynı sonu getirmiyor.', 'Kavram kayması'],
+  ['👵', 'Gelen kişi değişti', 'Hastanenin yanına bir huzurevi açıldı. Model orta yaşlılarla eğitilmişti, şimdi karşısına hep seksen yaşında hastalar geliyor.', 'Kovaryat kayması'],
+  ['🌡️', 'Hastalığın sıklığı değişti', 'Yazın yüz kişiden ikisi zatürreydi, kışın onu zatürre. Hastalık aynı hastalık ama modelin alıştığı oran artık geçerli değil.', 'Etiket kayması'],
+  ['📖', 'Kural değişti', 'Yeni bir ilaç çıktı. Eskiden kötü sona işaret eden tahlil sonucu, artık tedavi edilebilen bir durumu gösteriyor.', 'Kavram kayması'],
 ];
 const kart = [
-  ['🎯', 'Ne için?', 'Kalp yetmezliği hastasında riski sıralamak'],
-  ['🚫', 'Ne için değil?', 'Tek başına tedavi kararı vermek'],
-  ['👥', 'Kimlerle öğrendi?', '299 hasta, tek ülke'],
-  ['📏', 'Ne kadar iyi?', 'Başarım ve güven aralığı birlikte'],
-  ['⚖️', 'Kimde zayıf?', 'Kadın, erkek, genç, yaşlı ayrı ayrı'],
-  ['⏰', 'Ne zaman yeniden bakılır?', 'Altı ayda bir ya da kayma alarmında'],
+  ['🎯', 'Ne için?', 'Kalp yetmezliği olan hastaları risk sırasına koymak ve önce kime bakılacağını göstermek için.'],
+  ['🚫', 'Ne için değil?', 'Tek başına tedavi kararı vermek için değil. Son sözü hekim söyler.'],
+  ['👥', 'Kimlerle öğrendi?', 'Tek ülkeden 299 hastayla. Bu küçük bir gruptur, okuyan bunu bilmeli.'],
+  ['📏', 'Ne kadar iyi?', 'Başarı tek sayıyla değil, güven aralığıyla birlikte yazılır.'],
+  ['⚖️', 'Kimde zayıf?', 'Kadın, erkek, genç ve yaşlı için sonuçlar ayrı ayrı verilir.'],
+  ['⏰', 'Ne zaman yeniden bakılır?', 'Altı ayda bir ya da kayma alarmı çaldığında yeniden sınanır.'],
 ];
 const belge = [
-  'Test kümesine yalnızca bir kez baktım.',
-  'Aynı hasta hem eğitimde hem testte yok.',
-  'Sonucu tek sayıyla değil, aralığıyla yazdım.',
-  'Alt gruplara ayrı ayrı baktım.',
-  'Modelin neye baktığını gösterdim.',
-  'Nerede çalışmayacağını açıkça yazdım.',
+  'Test kümesine yalnızca en sonda, bir kez baktım.',
+  'Aynı hastanın kaydı hem eğitimde hem testte bulunmuyor.',
+  'Sonucumu tek bir sayıyla değil, güven aralığıyla birlikte yazdım.',
+  'Modelin kadında, erkekte, gençte, yaşlıda nasıl çalıştığına ayrı ayrı baktım.',
+  'Modelin karar verirken neye baktığını bir şekille gösterdim.',
+  'Modelimin nerede çalışmayacağını açıkça yazdım.',
 ];
 const donem = [
-  ['🧭', '1–3', 'Veriyi tanıdık', 'Eksik, gürültülü, sızıntılı'],
-  ['🌳', '4–6', 'Klasik modeller', 'Ağaçlar, eşikler, kümeler'],
-  ['💓', '7', 'Sinyali dinledik', 'EKG, EEG, EMG'],
-  ['🧠', '8–11', 'Derin ağlar', 'Bakan ve hatırlayan modeller'],
-  ['🗣️', '12–13', 'Neden diye sorduk', 'Açıklama ve adalet'],
-  ['🎓', '14', 'Taburcu ettik', 'Sınama, izlem, kimlik'],
+  ['🧭', '1–3', 'Veriyi tanıdık', 'Eksik değerleri, gürültüyü ve sızıntıyı gördük.'],
+  ['🌳', '4–6', 'Klasik modelleri kurduk', 'Ağaçlarla karar verdik, eşik seçtik, hastaları kümeledik.'],
+  ['💓', '7', 'Sinyali dinledik', 'Kalbin, beynin ve kasın sesini sayıya çevirdik.'],
+  ['🧠', '8–11', 'Derin ağlara girdik', 'Görüntüye bakan ve geçmişi hatırlayan ağları tanıdık.'],
+  ['🗣️', '12–13', 'Neden diye sorduk', 'Modele hesap sorduk, herkese adil mi diye baktık.'],
+  ['🎓', '14', 'Taburcu ettik', 'Modeli gerçek hayata nasıl göndereceğimizi konuştuk.'],
 ];
 const basliklar = ['Beş durak', 'Karanlık oda, aydınlık koridor', 'Dört basamak', 'Dünya yerinde durmuyor', 'Kayma nöbetçisi', 'İki ünlü yanılgı', 'Modelin prospektüsü', 'Veri evde kalır, model gezer', 'Taburcu belgesi', 'Dönemin haritası', 'Son iş: Rapor'];
 ---
 <div class="tp" id="tp">
   <div class="tp-ust">
-    <button type="button" class="tp-ac" data-ac>▶ Sınıfta göster</button>
+    <button type="button" class="tp-ac" data-ac>▶ Sunum Modu</button>
     <span>Tam ekran, {basliklar.length} pano. Ok tuşlarıyla ilerler.</span>
   </div>
 
   <section class="tp-p" data-p>
     <header><b>1</b><h3>{basliklar[0]}</h3></header>
-    <p class="tp-tek">Bir model de hasta gibi taburcu edilir: Sırayla, kontrol ede ede.</p>
+    <p class="tp-tek">Ameliyattan çıkan hastayı aynı gün eve göndermeyiz. Önce uyanmasını, sonra yürümesini, sonra değerlerinin düzelmesini bekleriz. Modele de aynı sabrı göstermemiz gerekir: Laboratuvarda iyi sonuç vermesi, hastaneye hazır olduğu anlamına gelmez.</p>
     <ol class="tp-hat">
       {duraklar.map(([e, a, d]) => <li><i>{e}</i><div><strong>{a}</strong><span>{d}</span></div></li>)}
     </ol>
-    <p class="tp-don">↩ İzlemde sorun çıkarsa başa döner.</p>
+    <p class="tp-don">↩ İzlemde bir bozulma görülürse model geri çekilir ve yol baştan başlar.</p>
   </section>
 
   <section class="tp-p" data-p>
     <header><b>2</b><h3>{basliklar[1]}</h3></header>
-    <p class="tp-tek">Göz fotoğrafından şeker hastalığı hasarını bulan model, Tayland'da gerçek kliniklere gitti.</p>
+    <p class="tp-tek">Google, göz dibi fotoğrafına bakıp şeker hastalığının gözde bıraktığı hasarı bulan bir model geliştirdi. Laboratuvarda uzman hekim kadar iyiydi. Sonra Tayland'da on bir kliniğe götürdüler ve orada bambaşka bir dünyayla karşılaştılar.</p>
     <div class="tp-iki">
-      <div class="tp-kutu iyi"><i>🔬</i><strong>Laboratuvarda</strong><span>Net fotoğraf</span><span>Karanlık oda</span><span>Hızlı internet</span></div>
-      <div class="tp-kutu kotu"><i>🏥</i><strong>Klinikte</strong><span>Bulanık fotoğraf</span><span>Aydınlık oda</span><span>Yavaş internet, uzun sıra</span></div>
+      <div class="tp-kutu iyi"><i>🔬</i><strong>Laboratuvarda</strong><span>Fotoğraflar özenle, karanlık odada çekilmişti. Hepsi netti, internet hızlıydı, bekleyen hasta yoktu.</span></div>
+      <div class="tp-kutu kotu"><i>🏥</i><strong>Klinikte</strong><span>Hemşire, ışığı açık bir odada, kapıda sıra beklerken çekiyordu. Fotoğraf bulanık çıkıyor, yavaş internette yüklenmesi bir dakikayı aşabiliyordu.</span></div>
     </div>
-    <div class="tp-yuz" role="img" aria-label="Yüz fotoğraftan yirmi biri geri çevrildi">
+    <div class="tp-yuz" role="img" aria-label="Fotoğrafların beşte birinden fazlası geri çevrildi">
       {Array.from({ length: 100 }, (_, i) => <u class={i < 21 ? 'kir' : ''}></u>)}
     </div>
-    <p class="tp-sonuc"><em>100 fotoğraftan 21'ini</em> model geri çevirdi: "Bunu okuyamam."</p>
+    <p class="tp-sonuc">Model, fotoğrafların <em>beşte birinden fazlasını</em> "bunu okuyamam" diye geri çevirdi.</p>
+    <p class="tp-anlat">Fotoğrafı geri çevrilen hastaya, başka bir gün uzmana gitmesi söylendi. Model yanlış teşhis koymadı, işini kurallara göre yaptı. Ama kimse ona kliniğin ışığını, internetini ve kapıdaki sırayı anlatmamıştı.</p>
   </section>
 
   <section class="tp-p" data-p>
     <header><b>3</b><h3>{basliklar[2]}</h3></header>
-    <p class="tp-tek">Her basamakta model biraz daha yabancı bir hastayla tanışır. Her basamak, modele güveni artırır.</p>
+    <p class="tp-tek">Bir öğrenciyi yalnızca kendi çözdüğünüz sorularla sınarsanız, konuyu mu öğrendi yoksa soruları mı ezberledi, anlayamazsınız. Model için de böyledir. Her basamakta onu biraz daha yabancı bir hastayla tanıştırırız ve güvenimiz biraz daha artar.</p>
     <ol class="tp-merdiven">
       {basamaklar.map(([e, a, d, t], i) => <li style={`--i:${i}`}><i>{e}</i><strong>{a}</strong><span>{d}</span><small>{t}</small></li>)}
     </ol>
-    <p class="tp-soru">Sizin projeniz hangi basamakta?</p>
+    <p class="tp-soru">Sizin projeniz hangi basamakta kaldı, bir üst basamağa çıkmak için ne gerekirdi?</p>
   </section>
 
   <section class="tp-p" data-p>
     <header><b>4</b><h3>{basliklar[3]}</h3></header>
-    <p class="tp-tek">Model aynı kalır, dünya değişir. Buna kayma denir ve üç türü vardır.</p>
+    <p class="tp-tek">Eğittiğiniz gün model donar, o güne ait bir fotoğraf gibi kalır. Dışarıdaki hayat ise akmaya devam eder. Aradaki bu açılmaya kayma diyoruz ve üç ayrı yoldan gelir.</p>
     <div class="tp-uc">
       {kaymalar.map(([e, a, d, t]) => <div class="tp-kutu"><i>{e}</i><strong>{a}</strong><span>{d}</span><small>{t}</small></div>)}
     </div>
+    <p class="tp-anlat">Üçünün de ortak yanı şudur: Modelin kodunda tek satır değişmez, hata mesajı çıkmaz. Yalnızca verdiği cevaplar sessizce kötüleşir.</p>
   </section>
 
   <section class="tp-p" data-p>
     <header><b>5</b><h3>{basliklar[4]}</h3></header>
-    <p class="tp-tek">Model ortalama 55 yaşla eğitildi. Kaydırıcıyı çekin: Yeni gelenler yaşlandıkça nöbetçi ne diyor?</p>
+    <p class="tp-tek">Kayma sessiz geldiği için başına bir nöbetçi dikeriz. Nöbetçi, eğitimdeki hastalarla bugün gelen hastaları üst üste koyar ve aralarındaki farkı tek bir sayıya çevirir. Modelimiz ortalama 55 yaşında hastalarla eğitildi. Kaydırıcıyı sağa çekin, gelenler yaşlandıkça ne olduğunu izleyin.</p>
     <svg class="tp-egri" viewBox="0 0 600 220" role="img" aria-label="Eğitimdeki ve yeni gelen hastaların yaş dağılımı">
       <path data-e1 class="e1"/><path data-e2 class="e2"/>
       <line x1="20" y1="190" x2="580" y2="190"/>
@@ -106,47 +108,49 @@ const basliklar = ['Beş durak', 'Karanlık oda, aydınlık koridor', 'Dört bas
     <label class="tp-surgu"><span>Yeni gelenlerin yaş ortalaması: <b data-yas></b></span>
       <input type="range" min="55" max="72" step="1" value="57" data-surgu /></label>
     <div class="tp-isik" data-isik aria-live="polite"><i></i><div><strong data-hal></strong><span data-psi></span></div></div>
+    <p class="tp-anlat">Bu sayının adı PSI'dır. Alarmın çalması modelin bozulduğunu kanıtlamaz, bize yalnızca "hastalar değişti, bir bak" der. Bankalar kredi modellerini yıllardır böyle izler.</p>
   </section>
 
   <section class="tp-p" data-p>
     <header><b>6</b><h3>{basliklar[5]}</h3></header>
-    <p class="tp-tek">İkisi de iyi çalışıyordu. Sonra dünya kaydı.</p>
+    <p class="tp-tek">Kayma yalnızca hastanelerin derdi değil. Dünyanın en iyi mühendislerinin çalıştığı iki şirket de aynı çukura düştü.</p>
     <div class="tp-iki">
       <div class="tp-kutu"><i>🤧</i><strong>Aramalardan grip tahmini</strong>
         <div class="tp-cubuk"><span style="--w:50%">Gerçek</span><span class="t" style="--w:100%">Tahmin</span></div>
-        <span>Bir kış, gribi yaklaşık iki kat fazla tahmin etti.</span></div>
+        <span>Google, insanların aramalarına bakıp grip salgınını tahmin ediyordu. 2013 kışında gerçeğin iki katından fazlasını söyledi. Arama motoru ve insanların arama alışkanlığı değişmiş, model eskisi gibi kalmıştı.</span></div>
       <div class="tp-kutu"><i>🏘️</i><strong>Ev fiyatı tahmini</strong>
         <div class="tp-zincir"><b>Model fiyat biçti</b><b>Şirket evi aldı</b><b>Piyasa döndü</b><b class="s">Birim kapandı</b></div>
-        <span>2021'de bir emlak şirketi ev alım işini bıraktı.</span></div>
+        <span>Amerikalı emlak sitesi Zillow, evleri modelin biçtiği fiyata alıp satıyordu. Fiyatlar beklenmedik biçimde oynayınca evler elinde kaldı. 2021'de bu işi kapattı ve çalışanlarının yaklaşık dörtte biriyle yollarını ayırdı.</span></div>
     </div>
-    <p class="tp-soru">Sizin modelinizi ne bozar?</p>
+    <p class="tp-soru">Sizin modelinizin dünyasında ne değişirse model yanılmaya başlar?</p>
   </section>
 
   <section class="tp-p" data-p>
     <header><b>7</b><h3>{basliklar[6]}</h3></header>
-    <p class="tp-tek">İlaç kutusundan prospektüs çıkar. Modelden de model kartı çıkmalı.</p>
+    <p class="tp-tek">Eczaneden aldığınız her ilacın kutusunda bir kâğıt vardır: Ne işe yarar, kim kullanmamalı, yan etkisi nedir. Modelin de böyle bir kâğıdı olmalı. Buna model kartı deniyor. Aşağıda bir kalp riski modeli için doldurulmuş bir örnek var.</p>
     <div class="tp-kart">
       <p class="tp-kart-ad">💊 Kalp Riski Modeli <small>örnek kart</small></p>
       <dl>{kart.map(([e, s, c]) => <div><dt>{e} {s}</dt><dd>{c}</dd></div>)}</dl>
     </div>
+    <p class="tp-anlat">Kartın en değerli satırı ikincisidir. Bir modelin ne işe yaramadığını yazabilen kişi, onu gerçekten tanıyor demektir. Raporunuzdaki sınırlılıklar bölümü de tam olarak bu işi görür.</p>
   </section>
 
   <section class="tp-p" data-p>
     <header><b>8</b><h3>{basliklar[7]}</h3></header>
-    <p class="tp-tek">Hastaneler veriyi paylaşamıyor. O zaman veri değil, model yola çıkar.</p>
+    <p class="tp-tek">İyi bir model çok hasta ister, ama hiçbir hastane hastasının kaydını dışarı vermek istemez, vermemeli de. Çözüm, yolculuğu tersine çevirmek: Veri yerinde durur, model hastane hastane gezer. Her durakta biraz öğrenir ve yalnızca öğrendiğini yanında götürür.</p>
     <svg class="tp-fed" viewBox="0 0 600 300" role="img" aria-label="Model üç hastaneyi gezer, veri hastanede kalır">
       <path id="tp-yol" class="yol" d="M300 80 L110 215 L300 80 L300 215 L300 80 L490 215 L300 80"/>
       <circle cx="300" cy="62" r="44" class="mrk"/><text x="300" y="58" class="b">Ortak</text><text x="300" y="76" class="b">model</text>
       {[110, 300, 490].map((x, i) => <g><rect x={x - 72} y="205" width="144" height="80" rx="14"/><text x={x} y="240" class="h">🏥 Hastane {i + 1}</text><text x={x} y="266" class="k">🔒 veri burada</text></g>)}
       <circle r="11" class="gez"><animateMotion dur="9s" repeatCount="indefinite" path="M300 100 L110 205 L300 100 L300 205 L300 100 L490 205 L300 100"/></circle>
     </svg>
-    <p class="tp-sonuc"><em>71 kurum</em>, 6 kıta, tek beyin tümörü modeli. Hiçbir görüntü hastaneden çıkmadı.</p>
-    <p class="tp-tek">Buna federe öğrenme denir. Mahremiyeti artırır, tek başına garanti etmez.</p>
+    <p class="tp-sonuc">Altı kıtadan <em>71 kurum</em>, tek bir beyin tümörü modelini böyle eğitti.</p>
+    <p class="tp-anlat">Altı binden fazla hastanın görüntüsünden öğrenildi ama hiçbir görüntü kendi hastanesinden çıkmadı. Bu yönteme federe öğrenme deniyor. Mahremiyeti çok artırır, yine de tek başına güvence sayılmaz: Modelin yanında götürdüklerinden bile bazen hasta hakkında ipucu çıkarılabilir.</p>
   </section>
 
   <section class="tp-p" data-p>
     <header><b>9</b><h3>{basliklar[8]}</h3></header>
-    <p class="tp-tek">Raporunuzu düşünün. Gönlünüz rahatsa işaretleyin.</p>
+    <p class="tp-tek">Hasta taburcu olurken hekim bir belge imzalar ve "ben buna kefilim" der. Şimdi siz kendi modelinizin hekimisiniz. Raporunuzu düşünün ve gönlünüzün rahat olduğu satırları işaretleyin. Boş kalan satır ayıp değildir, rapora yazılacak bir sonraki cümledir.</p>
     <div class="tp-belge">
       {belge.map((b) => <label><input type="checkbox" data-onay /><span>{b}</span></label>)}
       <p class="tp-muhur" data-muhur aria-live="polite"></p>
@@ -155,22 +159,23 @@ const basliklar = ['Beş durak', 'Karanlık oda, aydınlık koridor', 'Dört bas
 
   <section class="tp-p" data-p>
     <header><b>10</b><h3>{basliklar[9]}</h3></header>
-    <p class="tp-tek">On dört hafta, altı durak.</p>
+    <p class="tp-tek">Eylülde bir tablonun eksik hücrelerine bakarak başladık, bugün bir modeli hastaneden uğurluyoruz. Arada geçtiğimiz yol şöyleydi:</p>
     <ol class="tp-hat donem">
       {donem.map(([e, h, a, d]) => <li><i>{e}</i><div><small>Hafta {h}</small><strong>{a}</strong><span>{d}</span></div></li>)}
     </ol>
+    <p class="tp-anlat">Bu dönemden aklınızda tek bir şey kalacaksa şu olsun: İyi model en yüksek puanı alan değil, neden öyle dediğini anlatabildiğiniz ve nerede yanılacağını bildiğiniz modeldir.</p>
   </section>
 
   <section class="tp-p" data-p>
     <header><b>11</b><h3>{basliklar[10]}</h3></header>
-    <p class="tp-tek">Tek teslim kaldı: LaTeX raporunuzun PDF'si, Turnitin'e.</p>
+    <p class="tp-tek">Geriye tek bir iş kaldı. LaTeX ile yazdığınız raporun PDF'sini aşağıdaki iki tarih arasında Turnitin'deki ders sınıfına yükleyeceksiniz.</p>
     <div class="tp-takvim">
       <div><small>Açılış</small><strong>28</strong><span>Aralık 2026<br/>Pazartesi</span></div>
       <hr/>
       <div class="son"><small>Son gün</small><strong>8</strong><span>Ocak 2027<br/>Cuma</span></div>
     </div>
     <ol class="tp-hat">
-      {[['📄', 'PDF alın', 'Overleaf'], ['🔑', 'Sınıfa katılın', 'Kayıt anahtarı'], ['⬆️', 'Yükleyin', 'Tek dosya'], ['✅', 'Onayı görün', 'Yeşil mesaj']].map(([e, a, d]) => <li><i>{e}</i><div><strong>{a}</strong><span>{d}</span></div></li>)}
+      {[['🔑', 'Sınıfa katılın', 'Kayıt anahtarınız proje sayfasında, numaranızı yazınca görünür.'], ['📄', 'PDF alın', 'Raporu Overleaf\'te derleyip bilgisayarınıza indirin.'], ['⬆️', 'Yükleyin', 'Rapor tek dosya hâlinde gönderilir.'], ['✅', 'Onayı görün', 'Yeşil mesaj çıkınca teslim tamamdır.']].map(([e, a, d]) => <li><i>{e}</i><div><strong>{a}</strong><span>{d}</span></div></li>)}
     </ol>
     <p class="tp-soru"><a href={href('/rehber/turnitin')}>Adım adım Turnitin rehberi →</a></p>
   </section>
@@ -201,8 +206,9 @@ const basliklar = ['Beş durak', 'Karanlık oda, aydınlık koridor', 'Dört bas
   .tp .tp-tek { color: var(--color-ink-2); font-size: 1.08em; line-height: 1.5; }
   .tp strong { display: block; line-height: 1.25; }
   .tp small { font-family: var(--font-mono); font-size: .72em; color: var(--color-ink-3); }
+  .tp .tp-anlat { color: var(--color-ink-2); font-size: 1.02em; line-height: 1.6; border-left: 4px solid var(--color-accent); padding-left: .9em; }
   .tp-hat { display: grid; gap: 0; }
-  .tp-hat li { display: flex; align-items: center; gap: 1em; position: relative; padding: .45em 0; }
+  .tp-hat li { display: flex; align-items: center; gap: 1em; position: relative; padding: .55em 0; }
   .tp-hat li:not(:last-child)::after { content: ''; position: absolute; left: 1.55em; top: 50%; height: 100%; width: 3px; background: var(--color-accent); }
   .tp-hat i { position: relative; z-index: 1; display: grid; place-items: center; flex: none; width: 2.1em; height: 2.1em; font-size: 1.55em; border-radius: 50%; background: var(--color-accent-soft); border: 3px solid var(--color-accent); }
   .tp-hat span, .tp-kutu span { color: var(--color-ink-2); font-size: .95em; line-height: 1.4; display: block; }
@@ -271,11 +277,12 @@ const basliklar = ['Beş durak', 'Karanlık oda, aydınlık koridor', 'Dört bas
     .tp-hat li:not(:last-child)::after { left: 50%; top: 1.6em; width: 100%; height: 3px; }
   }
 
-  /* Sınıf kipi */
-  .tp.sinif { position: fixed; inset: 0; margin: 0 !important; z-index: 9999; background: var(--color-paper); overflow: auto; font-size: clamp(1rem, min(1.75vw, 2.9vh), 2rem); padding: 1.2em 4vw 4.5em; display: flex; }
+  /* Sunum modu */
+  .tp.sinif { position: fixed; inset: 0; margin: 0 !important; z-index: 9999; background: var(--color-paper); overflow: auto; font-size: clamp(1rem, min(1.75vw, 2.9vh), 2rem); padding: 1em 4vw 4em; display: flex; }
   .tp.sinif .tp-ust, .tp.sinif .tp-p { display: none; }
-  .tp.sinif .tp-p.aktif { display: block; border: 0; margin: auto; padding: 0; width: 100%; max-width: 52em; }
-  .tp.sinif .tp-egri, .tp.sinif .tp-fed { max-height: 42vh; }
+  .tp.sinif .tp-p.aktif { display: block; border: 0; margin: auto; padding: 0; width: 100%; max-width: 62em; }
+  .tp.sinif .tp-p > * + * { margin-top: .85em !important; }
+  .tp.sinif .tp-egri, .tp.sinif .tp-fed { max-height: 32vh; }
   .tp.sinif .tp-nav { display: flex; align-items: center; justify-content: center; gap: .8em; position: fixed; inset: auto 0 0 0; padding: .6em; background: var(--color-paper-2); font-size: 1rem; }
   .tp-nav button { border: 1px solid var(--color-line-2); background: var(--color-paper); color: var(--color-ink); border-radius: .5em; padding: .5em 1.1em; font-size: 1em; }
   .tp-nav span { font-family: var(--font-mono); min-width: 4em; text-align: center; }
