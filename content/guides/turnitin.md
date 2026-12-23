@@ -64,6 +64,9 @@ Yeşil başarı mesajını ve **Submitted** (Gönderildi) yazısını görünce 
 > [!not] Ekranınız farklı görünebilir
 > Turnitin'in iki ayrı yükleme ekranı var; düğmelerin yeri ve adı biraz değişebilir. Sıra aynıdır: Dosyayı seç, önizle, onayla.
 
+> [!not] Benzerlik raporu ve yeniden gönderim
+> Benzerlik raporu gönderimden hemen sonra oluşturulur. Teslim tarihine kadar yeniden gönderim yapılabilir. Üç yeniden gönderimden sonra sistem, benzerlik raporunu 24 saat sonra oluşturur.
+
 ## Takılırsanız
 
 | Ne oldu? | Ne yapmalı? |
@@ -72,6 +75,6 @@ Yeşil başarı mesajını ve **Submitted** (Gönderildi) yazısını görünce 
 | "Bu e-posta zaten kayıtlı" | Hesabınız var demektir. Giriş yapmayı ya da parola sıfırlamayı deneyin. |
 | Sınıf görünüyor, ödev açılmıyor | Teslim 28 Aralık'ta açılıyor; o günü bekleyin. |
 | Dosya kabul edilmiyor | PDF'de metin seçilebiliyor mu, parola var mı, bakın. |
-| Yanlış dosyayı gönderdim | Son gün dolmadan öğretim üyesine yazın. |
+| Yanlış dosyayı gönderdim | Teslim tarihine kadar doğru dosyayı yeniden gönderebilirsiniz. |
 
 Adımlar Turnitin'in kendi rehberlerinden alındı: [hesap ve sınıfa katılma](https://guides.turnitin.com/hc/en-us/articles/26708418753165-Joining-an-account-in-Turnitin-Feedback-Studio), [ödev gönderme](https://guides.turnitin.com/hc/en-us/articles/22049882775821-Submitting-to-a-Standard-assignment), [dosya koşulları](https://guides.turnitin.com/hc/en-us/articles/23929463501965-File-requirements-for-accepting-submissions-in-Turnitin).
