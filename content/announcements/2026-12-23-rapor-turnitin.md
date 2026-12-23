@@ -17,3 +17,5 @@ kind: onemli
 **Nasıl?** Kayıt anahtarınız [proje sayfasında](/proje#projemi-bul): Öğrenci numaranızı yazın, kartınızın üstünde görünür. Hesap açma ve yükleme adımları [Turnitin rehberinde](/rehber/turnitin).
 
 **Sınıfa kaydınızı bu hafta yapın.** Kayıt anahtarının süresi sınırlı; bir kez katıldıktan sonra yüklemeyi 8 Ocak'a kadar istediğiniz gün yapabilirsiniz.
+
+**Benzerlik raporu ve yeniden gönderim:** Benzerlik raporu gönderimden hemen sonra oluşturulur. Teslim tarihine kadar yeniden gönderim yapılabilir. Üç yeniden gönderimden sonra sistem, benzerlik raporunu 24 saat sonra oluşturur.
