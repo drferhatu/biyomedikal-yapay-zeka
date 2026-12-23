@@ -11,4 +11,4 @@ Yapay zekâdan yardım almanıza karşı değilim, bunu derste de birlikte yapt�
 
 Okurken bir cümlede durup "Ben bunu böyle söyler miydim?" diye sorun. Cevap hayırsa o cümleyi kendi sözünüzle yeniden yazın. Anlamadığınız bir cümle varsa raporda kalmasın. Madde madde dizilmiş yerleri, bir arkadaşınıza anlatır gibi paragrafa çevirin. Veriniz sizi nerede uğraştırdı, hangi kararı neden değiştirdiniz, sonuç sizi nerede şaşırttı? Bunları sizden başkası yazamaz ve raporu sizin yapan da bunlardır.
 
-Dili kusursuz olmasın, sizin olsun. Ben de raporlarınızı aynı şekilde, satır satır okuyacağım.
+Dili kusursuz olmasın, sizin olsun.
