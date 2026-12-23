@@ -5,9 +5,12 @@
  */
 import { href } from '@/lib/site';
 
+// 🏥 emojisi kızıl haçlı geldiği için kullanılmaz. Hilal, Kızılay tüzüğündeki gibi sola açıktır.
+const hastaneIci = `<rect x="6" y="26" width="52" height="34" rx="2" fill="#c3cedd"/><rect x="16" y="8" width="32" height="52" rx="2" fill="#eef2f8" stroke="#94a3b8" stroke-width="1.5"/><circle cx="32" cy="23" r="13" fill="#fff" stroke="#d5dce8"/><circle cx="32.8" cy="23" r="10.2" fill="#e30a17"/><circle cx="29" cy="23" r="8" fill="#fff"/><g fill="#5b8fc7"><rect x="9" y="32" width="5" height="6"/><rect x="9" y="44" width="5" height="6"/><rect x="50" y="32" width="5" height="6"/><rect x="50" y="44" width="5" height="6"/><rect x="20" y="38" width="6" height="6"/><rect x="38" y="38" width="6" height="6"/></g><rect x="27" y="46" width="10" height="14" fill="#47688f"/>`;
+const HASTANE = `<svg class="tp-hst" viewBox="0 0 64 64" role="img" aria-label="Hilalli hastane">${hastaneIci}</svg>`;
 const duraklar = [
   ['🔬', 'Laboratuvar', 'Model kendi verimizle eğitilir ve ilk sınavını burada verir.'],
-  ['🏥', 'Başka hastane', 'Hiç görmediği hastalarda da aynı başarıyı gösteriyor mu, bakılır.'],
+  [HASTANE, 'Başka hastane', 'Hiç görmediği hastalarda da aynı başarıyı gösteriyor mu, bakılır.'],
   ['🤫', 'Sessiz deneme', 'Model gerçek hastada çalışır ama sonucu hekime gösterilmez, yalnızca kaydedilir.'],
   ['🩺', 'Kullanım', 'Sonuç artık hekimin ekranındadır. Kararı yine hekim verir.'],
   ['📈', 'İzlem', 'Model her ay yeniden ölçülür, çünkü bugün iyi olan yarın bozulabilir.'],
@@ -33,7 +36,7 @@ const kart = [
 ];
 const federe = [
   ['📤', '1. Model dağıtılır', 'Merkez, modelin birer kopyasını bütün hastanelere aynı anda yollar.'],
-  ['🏥', '2. Yerinde öğrenir', 'Her hastane kopyayı kendi hastasıyla eğitir. Veri binadan çıkmaz.'],
+  [HASTANE, '2. Yerinde öğrenir', 'Her hastane kopyayı kendi hastasıyla eğitir. Veri binadan çıkmaz.'],
   ['📥', '3. Ders geri döner', 'Hastane merkeze hasta kaydını değil, modelde değişen sayıları gönderir.'],
   ['🧮', '4. Ortalama alınır', 'Merkez bu sayıları birleştirir. Hastası çok olanın sözü biraz daha ağır basar.'],
 ];
@@ -89,7 +92,7 @@ const basliklar = ['Beş durak', 'Karanlık oda, aydınlık koridor', 'Dört bas
     <header><b>1</b><h3>{basliklar[0]}</h3></header>
     <p class="tp-tek">Ameliyattan çıkan hastayı aynı gün eve göndermeyiz. Önce uyanmasını, sonra yürümesini, sonra değerlerinin düzelmesini bekleriz. Modele de aynı sabrı göstermemiz gerekir: Laboratuvarda iyi sonuç vermesi, hastaneye hazır olduğu anlamına gelmez.</p>
     <ol class="tp-hat">
-      {duraklar.map(([e, a, d]) => <li><i>{e}</i><div><strong>{a}</strong><span>{d}</span></div></li>)}
+      {duraklar.map(([e, a, d]) => <li><i set:html={e} /><div><strong>{a}</strong><span>{d}</span></div></li>)}
     </ol>
     <p class="tp-don">↩ İzlemde bir bozulma görülürse model geri çekilir ve yol baştan başlar.</p>
   </section>
@@ -99,7 +102,7 @@ const basliklar = ['Beş durak', 'Karanlık oda, aydınlık koridor', 'Dört bas
     <p class="tp-tek">Google, göz dibi fotoğrafına bakıp şeker hastalığının gözde bıraktığı hasarı bulan bir model geliştirdi. Laboratuvarda uzman hekim kadar iyiydi. Sonra Tayland'da on bir kliniğe götürdüler ve orada bambaşka bir dünyayla karşılaştılar.</p>
     <div class="tp-iki">
       <div class="tp-kutu iyi"><i>🔬</i><strong>Laboratuvarda</strong><span>Fotoğraflar özenle, karanlık odada çekilmişti. Hepsi netti, internet hızlıydı, bekleyen hasta yoktu.</span></div>
-      <div class="tp-kutu kotu"><i>🏥</i><strong>Klinikte</strong><span>Hemşire, ışığı açık bir odada, kapıda sıra beklerken çekiyordu. Fotoğraf bulanık çıkıyor, yavaş internette yüklenmesi bir dakikayı aşabiliyordu.</span></div>
+      <div class="tp-kutu kotu"><i set:html={HASTANE} /><strong>Klinikte</strong><span>Hemşire, ışığı açık bir odada, kapıda sıra beklerken çekiyordu. Fotoğraf bulanık çıkıyor, yavaş internette yüklenmesi bir dakikayı aşabiliyordu.</span></div>
     </div>
     <div class="tp-yuz" role="img" aria-label="Fotoğrafların beşte birinden fazlası geri çevrildi">
       {Array.from({ length: 100 }, (_, i) => <u class={i < 21 ? 'kir' : ''}></u>)}
@@ -171,7 +174,7 @@ const basliklar = ['Beş durak', 'Karanlık oda, aydınlık koridor', 'Dört bas
     <svg class="tp-fed" viewBox="0 0 600 300" role="img" aria-label="Model üç hastaneyi gezer, veri hastanede kalır">
       <path id="tp-yol" class="yol" d="M300 80 L110 215 L300 80 L300 215 L300 80 L490 215 L300 80"/>
       <circle cx="300" cy="62" r="44" class="mrk"/><text x="300" y="58" class="b">Ortak</text><text x="300" y="76" class="b">model</text>
-      {[110, 300, 490].map((x, i) => <g><rect x={x - 72} y="205" width="144" height="80" rx="14"/><text x={x} y="240" class="h">🏥 Hastane {i + 1}</text><text x={x} y="266" class="k">🔒 veri burada</text></g>)}
+      {[110, 300, 490].map((x, i) => <g><rect x={x - 72} y="205" width="144" height="80" rx="14"/><svg x={x - 62} y="217" width="30" height="30" viewBox="0 0 64 64" set:html={hastaneIci} /><text x={x + 14} y="240" class="h">Hastane {i + 1}</text><text x={x} y="266" class="k">🔒 veri burada</text></g>)}
       <circle r="11" class="gez"><animateMotion dur="9s" repeatCount="indefinite" path="M300 100 L110 205 L300 100 L300 205 L300 100 L490 205 L300 100"/></circle>
     </svg>
     <p class="tp-sonuc">Altı kıtadan <em>71 kurum</em>, tek bir beyin tümörü modelini böyle eğitti.</p>
@@ -182,7 +185,7 @@ const basliklar = ['Beş durak', 'Karanlık oda, aydınlık koridor', 'Dört bas
     <header><b>9</b><h3>{basliklar[8]}</h3></header>
     <p class="tp-tek">Dört aşçı düşünün. Ortak bir çorba tarifi geliştirecekler ama kimse mutfağındaki malzemeyi göstermek istemiyor. Herkes aynı tarifi kendi mutfağında pişirir, yalnızca "tuzunu biraz azalttım" gibi notunu paylaşır. Notlar birleşir, tarif güzelleşir. Federe öğrenme de böyle işler.</p>
     <ol class="tp-hat">
-      {federe.map(([e, a, d]) => <li><i>{e}</i><div><strong>{a}</strong><span>{d}</span></div></li>)}
+      {federe.map(([e, a, d]) => <li><i set:html={e} /><div><strong>{a}</strong><span>{d}</span></div></li>)}
     </ol>
     <p class="tp-don">↻ Yeni model yeniden dağıtılır ve bu tur, model artık gelişmeyene kadar döner.</p>
     <div class="tp-iki">
@@ -342,7 +345,8 @@ const basliklar = ['Beş durak', 'Karanlık oda, aydınlık koridor', 'Dört bas
   .tp-fed { width: 100%; height: auto; display: block; }
   .tp-fed .yol { fill: none; stroke: var(--color-line-2); stroke-width: 4; stroke-dasharray: 8 8; }
   .tp-fed .mrk { fill: var(--color-brand); } .tp-fed .gez { fill: var(--t); }
-  .tp-fed rect { fill: var(--color-accent-soft); stroke: var(--color-accent); stroke-width: 3; }
+  .tp-hst { width: 1.1em; height: 1.1em; display: block; margin: 0 auto; }
+  .tp-fed > g > rect { fill: var(--color-accent-soft); stroke: var(--color-accent); stroke-width: 3; }
   .tp-fed text { text-anchor: middle; fill: var(--color-ink); font-size: 18px; font-weight: 600; } .tp-fed .b { fill: #fff; font-size: 16px; } .tp-fed .k { font-size: 17px; font-weight: 500; }
   .tp-belge { display: grid; gap: .55em; }
   .tp-belge label { display: flex; align-items: center; gap: .8em; border: 2px solid var(--color-line-2); border-radius: .8em; padding: .7em .9em; cursor: pointer; line-height: 1.35; }
