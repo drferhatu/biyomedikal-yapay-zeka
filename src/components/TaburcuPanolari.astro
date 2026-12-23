@@ -44,6 +44,23 @@ const mlops = [
   ['📈', 'İzle', 'Kayma nöbetçisi ve hata oranı her gün takip edilir.'],
   ['🔄', 'Yenile', 'Alarm çalınca yeni veriyle eğitilir ya da eski sürüme dönülür.'],
 ];
+const yazitura = [
+  ['🙋', 'Soru sorulur', '100 kişiye "sigara içiyor musun?" diye soruyoruz. Gerçekte 30 kişi içiyor.'],
+  ['🪙', 'Para gizlice atılır', 'Tura gelen doğruyu söyler. Yazı gelen parayı yeniden atar ve ne çıkarsa onu söyler.'],
+  ['📋', 'Cevaplar toplanır', 'Yaklaşık 40 "evet" gelir. 15\'i doğru söyleyenlerden, 25\'i paradan.'],
+  ['🧮', 'Gürültü ayıklanır', '40\'tan 25\'i çıkarır, ikiyle çarparız: 30. Topluluğun gerçeği ortaya çıktı.'],
+];
+const ruhsat = [
+  ['🇪🇺', 'Avrupa', 'Yapay Zekâ Yasası sistemleri riskine göre ayırır. Hastalık teşhis eden modellerin çoğu "yüksek riskli" sayılır: Veri kalitesi, insan gözetimi ve kayıt tutma şart olur. Tıbbi cihazlarda bu kurallar 2 Ağustos 2028\'de başlıyor.'],
+  ['🇺🇸', 'Amerika', 'İzni FDA verir. Üretici, modelde ileride neyi nasıl değiştireceğini baştan yazıp onaylatabilir. Plana uyduğu sürece her güncellemede yeniden başvurmaz.'],
+  ['🇹🇷', 'Türkiye', 'Teşhis ya da tedavi amacı taşıyan yazılım tıbbi cihaz sayılır, TİTCK denetler. Sağlık verisi ise KVKK\'ya göre özel nitelikli veridir, daha sıkı korunur.'],
+];
+const kaggle = [
+  ['🔎', 'Veri setini bulun', 'Konunuzu arayın, veri setinin sayfasını açın. Sütunlar ve lisans orada yazar.'],
+  ['💻', 'Code sekmesine girin', 'Aynı veriyle başkalarının yazdığı defterler sıralanır. Kod, grafik ve açıklama bir aradadır.'],
+  ['📑', 'Copy & Edit deyin', 'Beğendiğiniz defterin bir kopyası kendi hesabınıza gelir. Veri de bağlı gelir, indirmezsiniz.'],
+  ['▶️', 'Çalıştırıp değiştirin', 'Modeli orada eğitin, bir ayarı değiştirin, sonucun nasıl oynadığını görün.'],
+];
 const belge = [
   'Test kümesine yalnızca en sonda, bir kez baktım.',
   'Aynı hastanın kaydı hem eğitimde hem testte bulunmuyor.',
@@ -60,7 +77,7 @@ const donem = [
   ['🗣️', '12–13', 'Neden diye sorduk', 'Modele hesap sorduk, herkese adil mi diye baktık.'],
   ['🎓', '14', 'Taburcu ettik', 'Modeli gerçek hayata nasıl göndereceğimizi konuştuk.'],
 ];
-const basliklar = ['Beş durak', 'Karanlık oda, aydınlık koridor', 'Dört basamak', 'Dünya yerinde durmuyor', 'Kayma nöbetçisi', 'İki ünlü yanılgı', 'Modelin prospektüsü', 'Veri evde kalır, model gezer', 'Federe öğrenme, adım adım', 'MLOps: Modelin bakım servisi', 'Taburcu belgesi', 'Dönemin haritası', 'Son iş: Rapor'];
+const basliklar = ['Beş durak', 'Karanlık oda, aydınlık koridor', 'Dört basamak', 'Dünya yerinde durmuyor', 'Kayma nöbetçisi', 'İki ünlü yanılgı', 'Modelin prospektüsü', 'Veri evde kalır, model gezer', 'Federe öğrenme, adım adım', 'Yazı tura ile sır saklamak', 'MLOps: Modelin bakım servisi', 'Modelin ruhsatı', 'Taburcu belgesi', 'Dönemin haritası', 'Dersten sonra: Kaggle', 'Son iş: Rapor'];
 ---
 <div class="tp" id="tp">
   <div class="tp-ust">
@@ -176,6 +193,16 @@ const basliklar = ['Beş durak', 'Karanlık oda, aydınlık koridor', 'Dört bas
 
   <section class="tp-p" data-p>
     <header><b>10</b><h3>{basliklar[9]}</h3></header>
+    <p class="tp-tek">Hastaneden yalnızca sayılar çıksa bile, meraklı biri o sayılardan tek bir hastanın izini sürebilir. Bunu önlemenin yolu, cevaba ölçülü bir belirsizlik katmaktır. Mantığını en iyi, utandıran bir soruyu yazı tura ile sormak anlatır.</p>
+    <ol class="tp-hat">
+      {yazitura.map(([e, a, d]) => <li><i>{e}</i><div><strong>{a}</strong><span>{d}</span></div></li>)}
+    </ol>
+    <p class="tp-sonuc">Topluluğu öğrendik, <em>kimsenin sırrını öğrenmedik.</em></p>
+    <p class="tp-anlat">"Evet" diyen herkes "bana para öyle dedirtti" diyebilir. Buna diferansiyel mahremiyet deniyor. Bedeli de var: Ne kadar çok gürültü katarsanız kişi o kadar iyi saklanır, ama sonuç o kadar bulanıklaşır. Amerika, 2020 nüfus sayımının sonuçlarını bu yöntemle yayımladı.</p>
+  </section>
+
+  <section class="tp-p" data-p>
+    <header><b>11</b><h3>{basliklar[10]}</h3></header>
     <p class="tp-tek">Araba almak bir gün sürer, onu yolda tutmak yıllar. Yağı değişir, muayenesi yapılır, servis defterine ne yapıldığı yazılır. Modeli eğitmek de işin araba alma kısmıdır. Onu her gün güvenle çalıştıran bakım düzenine MLOps deniyor.</p>
     <ol class="tp-hat">
       {mlops.map(([e, a, d]) => <li><i>{e}</i><div><strong>{a}</strong><span>{d}</span></div></li>)}
@@ -189,7 +216,16 @@ const basliklar = ['Beş durak', 'Karanlık oda, aydınlık koridor', 'Dört bas
   </section>
 
   <section class="tp-p" data-p>
-    <header><b>11</b><h3>{basliklar[10]}</h3></header>
+    <header><b>12</b><h3>{basliklar[11]}</h3></header>
+    <p class="tp-tek">Yeni bir ilacı, işe yaradığını düşündüğünüz için eczaneye koyamazsınız. Önce birinin inceleyip izin vermesi gerekir. Hastaya dokunan modelde de durum aynıdır. Kuralı koyan yere göre değişir ama sorulan soru hep birdir: Bu model yanılırsa kime ne olur?</p>
+    <div class="tp-uc">
+      {ruhsat.map(([e, a, d]) => <div class="tp-kutu"><i>{e}</i><strong>{a}</strong><span>{d}</span></div>)}
+    </div>
+    <p class="tp-anlat">Belirleyici olan modelin ne kadar zeki olduğu değil, ne amaçla kullanıldığıdır. Randevu saatini düzenleyen yazılım ile tümör arayan yazılım aynı kapıdan geçmez. Bugün konuştuğumuz dış doğrulama, izlem ve model kartı da bu kapıda sizden istenen belgelerdir.</p>
+  </section>
+
+  <section class="tp-p" data-p>
+    <header><b>13</b><h3>{basliklar[12]}</h3></header>
     <p class="tp-tek">Hasta taburcu olurken hekim bir belge imzalar ve "ben buna kefilim" der. Şimdi siz kendi modelinizin hekimisiniz. Raporunuzu düşünün ve gönlünüzün rahat olduğu satırları işaretleyin. Boş kalan satır ayıp değildir, rapora yazılacak bir sonraki cümledir.</p>
     <div class="tp-belge">
       {belge.map((b) => <label><input type="checkbox" data-onay /><span>{b}</span></label>)}
@@ -198,7 +234,7 @@ const basliklar = ['Beş durak', 'Karanlık oda, aydınlık koridor', 'Dört bas
   </section>
 
   <section class="tp-p" data-p>
-    <header><b>12</b><h3>{basliklar[11]}</h3></header>
+    <header><b>14</b><h3>{basliklar[13]}</h3></header>
     <p class="tp-tek">Eylülde bir tablonun eksik hücrelerine bakarak başladık, bugün bir modeli hastaneden uğurluyoruz. Arada geçtiğimiz yol şöyleydi:</p>
     <ol class="tp-hat donem">
       {donem.map(([e, h, a, d]) => <li><i>{e}</i><div><small>Hafta {h}</small><strong>{a}</strong><span>{d}</span></div></li>)}
@@ -207,7 +243,19 @@ const basliklar = ['Beş durak', 'Karanlık oda, aydınlık koridor', 'Dört bas
   </section>
 
   <section class="tp-p" data-p>
-    <header><b>13</b><h3>{basliklar[12]}</h3></header>
+    <header><b>15</b><h3>{basliklar[14]}</h3></header>
+    <p class="tp-tek">Yemek yapmayı en iyi, iyi bir aşçının mutfağına girip yanında pişirerek öğrenirsiniz. Kaggle veri bilimcilerin böyle bir mutfağıdır. Binlerce veri seti vardır ve çoğunun yanında, o veriyle daha önce çalışmış insanların defterleri açık durur.</p>
+    <ol class="tp-hat">
+      {kaggle.map(([e, a, d]) => <li><i>{e}</i><div><strong>{a}</strong><span>{d}</span></div></li>)}
+    </ol>
+    <div class="tp-iki">
+      <div class="tp-kutu iyi"><strong>🛝 Hazır oyun alanı</strong><span>Kurulum yoktur, tarayıcıda çalışır. Haftada yaklaşık 30 saat ücretsiz ekran kartı (GPU) verir; bunun için telefon doğrulaması isteyebilir. Orta ölçekli bir proje için fazlasıyla yeter.</span></div>
+      <div class="tp-kutu kotu"><strong>🕵️ Gözünüz açık olsun</strong><span>Çok beğenilen defterde bile veri sızıntısı olabilir, bu dönem öğrendiklerinizle bakın. Aldığınız kodun sahibini yazın. Hasta verisini oraya yüklemeyin.</span></div>
+    </div>
+  </section>
+
+  <section class="tp-p" data-p>
+    <header><b>16</b><h3>{basliklar[15]}</h3></header>
     <p class="tp-tek">Geriye tek bir iş kaldı. LaTeX ile yazdığınız raporun PDF'sini aşağıdaki iki tarih arasında Turnitin'deki ders sınıfına yükleyeceksiniz.</p>
     <div class="tp-takvim">
       <div><small>Açılış</small><strong>28</strong><span>Aralık 2026<br/>Pazartesi</span></div>
