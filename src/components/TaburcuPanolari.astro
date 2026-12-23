@@ -1,0 +1,373 @@
+---
+/**
+ * Hafta 14: dersi az sözle anlatan büyük panolar. "Sınıfta göster" ile tam ekran, tek tek ilerler
+ * (ok tuşları, boşluk, Esc). Sunum kipi olmadan da telefonda alt alta okunur.
+ */
+import { href } from '@/lib/site';
+
+const duraklar = [
+  ['🔬', 'Laboratuvar', 'Kendi verimizde iyi'],
+  ['🏥', 'Başka hastane', 'Yabancı hastada da iyi mi?'],
+  ['🤫', 'Sessiz deneme', 'Çalışır, kimse görmez'],
+  ['🩺', 'Kullanım', 'Hekimin yanında'],
+  ['📈', 'İzlem', 'Hâlâ iyi mi?'],
+];
+const basamaklar = [
+  ['🏠', 'Aynı hastane', 'Ayırdığınız test kümesi', 'İç doğrulama'],
+  ['📅', 'Aynı hastane, sonraki yıl', 'Zaman geçince ne oluyor?', 'Zamansal doğrulama'],
+  ['🚌', 'Başka şehir', 'Başka cihaz, başka hekim', 'Dış doğrulama'],
+  ['🌍', 'Başka ülke', 'Başka nüfus, başka düzen', 'Dış doğrulama'],
+];
+const kaymalar = [
+  ['👵', 'Gelen kişi değişti', 'Mahalleye huzurevi açıldı. Hastalar artık daha yaşlı.', 'Kovaryat kayması'],
+  ['🌡️', 'Hastalığın sıklığı değişti', 'Kış geldi. Yüz kişide iki zatürre vardı, şimdi on.', 'Etiket kayması'],
+  ['📖', 'Kural değişti', 'Yeni ilaç çıktı. Aynı tahlil artık aynı sonu getirmiyor.', 'Kavram kayması'],
+];
+const kart = [
+  ['🎯', 'Ne için?', 'Kalp yetmezliği hastasında riski sıralamak'],
+  ['🚫', 'Ne için değil?', 'Tek başına tedavi kararı vermek'],
+  ['👥', 'Kimlerle öğrendi?', '299 hasta, tek ülke'],
+  ['📏', 'Ne kadar iyi?', 'Başarım ve güven aralığı birlikte'],
+  ['⚖️', 'Kimde zayıf?', 'Kadın, erkek, genç, yaşlı ayrı ayrı'],
+  ['⏰', 'Ne zaman yeniden bakılır?', 'Altı ayda bir ya da kayma alarmında'],
+];
+const belge = [
+  'Test kümesine yalnızca bir kez baktım.',
+  'Aynı hasta hem eğitimde hem testte yok.',
+  'Sonucu tek sayıyla değil, aralığıyla yazdım.',
+  'Alt gruplara ayrı ayrı baktım.',
+  'Modelin neye baktığını gösterdim.',
+  'Nerede çalışmayacağını açıkça yazdım.',
+];
+const donem = [
+  ['🧭', '1–3', 'Veriyi tanıdık', 'Eksik, gürültülü, sızıntılı'],
+  ['🌳', '4–6', 'Klasik modeller', 'Ağaçlar, eşikler, kümeler'],
+  ['💓', '7', 'Sinyali dinledik', 'EKG, EEG, EMG'],
+  ['🧠', '8–11', 'Derin ağlar', 'Bakan ve hatırlayan modeller'],
+  ['🗣️', '12–13', 'Neden diye sorduk', 'Açıklama ve adalet'],
+  ['🎓', '14', 'Taburcu ettik', 'Sınama, izlem, kimlik'],
+];
+const basliklar = ['Beş durak', 'Karanlık oda, aydınlık koridor', 'Dört basamak', 'Dünya yerinde durmuyor', 'Kayma nöbetçisi', 'İki ünlü yanılgı', 'Modelin prospektüsü', 'Veri evde kalır, model gezer', 'Taburcu belgesi', 'Dönemin haritası', 'Son iş: Rapor'];
+---
+<div class="tp" id="tp">
+  <div class="tp-ust">
+    <button type="button" class="tp-ac" data-ac>▶ Sınıfta göster</button>
+    <span>Tam ekran, {basliklar.length} pano. Ok tuşlarıyla ilerler.</span>
+  </div>
+
+  <section class="tp-p" data-p>
+    <header><b>1</b><h3>{basliklar[0]}</h3></header>
+    <p class="tp-tek">Bir model de hasta gibi taburcu edilir: Sırayla, kontrol ede ede.</p>
+    <ol class="tp-hat">
+      {duraklar.map(([e, a, d]) => <li><i>{e}</i><div><strong>{a}</strong><span>{d}</span></div></li>)}
+    </ol>
+    <p class="tp-don">↩ İzlemde sorun çıkarsa başa döner.</p>
+  </section>
+
+  <section class="tp-p" data-p>
+    <header><b>2</b><h3>{basliklar[1]}</h3></header>
+    <p class="tp-tek">Göz fotoğrafından şeker hastalığı hasarını bulan model, Tayland'da gerçek kliniklere gitti.</p>
+    <div class="tp-iki">
+      <div class="tp-kutu iyi"><i>🔬</i><strong>Laboratuvarda</strong><span>Net fotoğraf</span><span>Karanlık oda</span><span>Hızlı internet</span></div>
+      <div class="tp-kutu kotu"><i>🏥</i><strong>Klinikte</strong><span>Bulanık fotoğraf</span><span>Aydınlık oda</span><span>Yavaş internet, uzun sıra</span></div>
+    </div>
+    <div class="tp-yuz" role="img" aria-label="Yüz fotoğraftan yirmi biri geri çevrildi">
+      {Array.from({ length: 100 }, (_, i) => <u class={i < 21 ? 'kir' : ''}></u>)}
+    </div>
+    <p class="tp-sonuc"><em>100 fotoğraftan 21'ini</em> model geri çevirdi: "Bunu okuyamam."</p>
+  </section>
+
+  <section class="tp-p" data-p>
+    <header><b>3</b><h3>{basliklar[2]}</h3></header>
+    <p class="tp-tek">Her basamakta model biraz daha yabancı bir hastayla tanışır. Her basamak, modele güveni artırır.</p>
+    <ol class="tp-merdiven">
+      {basamaklar.map(([e, a, d, t], i) => <li style={`--i:${i}`}><i>{e}</i><strong>{a}</strong><span>{d}</span><small>{t}</small></li>)}
+    </ol>
+    <p class="tp-soru">Sizin projeniz hangi basamakta?</p>
+  </section>
+
+  <section class="tp-p" data-p>
+    <header><b>4</b><h3>{basliklar[3]}</h3></header>
+    <p class="tp-tek">Model aynı kalır, dünya değişir. Buna kayma denir ve üç türü vardır.</p>
+    <div class="tp-uc">
+      {kaymalar.map(([e, a, d, t]) => <div class="tp-kutu"><i>{e}</i><strong>{a}</strong><span>{d}</span><small>{t}</small></div>)}
+    </div>
+  </section>
+
+  <section class="tp-p" data-p>
+    <header><b>5</b><h3>{basliklar[4]}</h3></header>
+    <p class="tp-tek">Model ortalama 55 yaşla eğitildi. Kaydırıcıyı çekin: Yeni gelenler yaşlandıkça nöbetçi ne diyor?</p>
+    <svg class="tp-egri" viewBox="0 0 600 220" role="img" aria-label="Eğitimdeki ve yeni gelen hastaların yaş dağılımı">
+      <path data-e1 class="e1"/><path data-e2 class="e2"/>
+      <line x1="20" y1="190" x2="580" y2="190"/>
+      {[20, 40, 60, 80, 100].map((y) => <text x={20 + (y - 10) * 5.6} y="212" text-anchor="middle">{y}</text>)}
+    </svg>
+    <p class="tp-lejant"><span class="l1">Eğitimdeki hastalar</span><span class="l2">Yeni gelenler</span></p>
+    <label class="tp-surgu"><span>Yeni gelenlerin yaş ortalaması: <b data-yas></b></span>
+      <input type="range" min="55" max="72" step="1" value="57" data-surgu /></label>
+    <div class="tp-isik" data-isik aria-live="polite"><i></i><div><strong data-hal></strong><span data-psi></span></div></div>
+  </section>
+
+  <section class="tp-p" data-p>
+    <header><b>6</b><h3>{basliklar[5]}</h3></header>
+    <p class="tp-tek">İkisi de iyi çalışıyordu. Sonra dünya kaydı.</p>
+    <div class="tp-iki">
+      <div class="tp-kutu"><i>🤧</i><strong>Aramalardan grip tahmini</strong>
+        <div class="tp-cubuk"><span style="--w:50%">Gerçek</span><span class="t" style="--w:100%">Tahmin</span></div>
+        <span>Bir kış, gribi yaklaşık iki kat fazla tahmin etti.</span></div>
+      <div class="tp-kutu"><i>🏘️</i><strong>Ev fiyatı tahmini</strong>
+        <div class="tp-zincir"><b>Model fiyat biçti</b><b>Şirket evi aldı</b><b>Piyasa döndü</b><b class="s">Birim kapandı</b></div>
+        <span>2021'de bir emlak şirketi ev alım işini bıraktı.</span></div>
+    </div>
+    <p class="tp-soru">Sizin modelinizi ne bozar?</p>
+  </section>
+
+  <section class="tp-p" data-p>
+    <header><b>7</b><h3>{basliklar[6]}</h3></header>
+    <p class="tp-tek">İlaç kutusundan prospektüs çıkar. Modelden de model kartı çıkmalı.</p>
+    <div class="tp-kart">
+      <p class="tp-kart-ad">💊 Kalp Riski Modeli <small>örnek kart</small></p>
+      <dl>{kart.map(([e, s, c]) => <div><dt>{e} {s}</dt><dd>{c}</dd></div>)}</dl>
+    </div>
+  </section>
+
+  <section class="tp-p" data-p>
+    <header><b>8</b><h3>{basliklar[7]}</h3></header>
+    <p class="tp-tek">Hastaneler veriyi paylaşamıyor. O zaman veri değil, model yola çıkar.</p>
+    <svg class="tp-fed" viewBox="0 0 600 300" role="img" aria-label="Model üç hastaneyi gezer, veri hastanede kalır">
+      <path id="tp-yol" class="yol" d="M300 80 L110 215 L300 80 L300 215 L300 80 L490 215 L300 80"/>
+      <circle cx="300" cy="62" r="44" class="mrk"/><text x="300" y="58" class="b">Ortak</text><text x="300" y="76" class="b">model</text>
+      {[110, 300, 490].map((x, i) => <g><rect x={x - 72} y="205" width="144" height="80" rx="14"/><text x={x} y="240" class="h">🏥 Hastane {i + 1}</text><text x={x} y="266" class="k">🔒 veri burada</text></g>)}
+      <circle r="11" class="gez"><animateMotion dur="9s" repeatCount="indefinite" path="M300 100 L110 205 L300 100 L300 205 L300 100 L490 205 L300 100"/></circle>
+    </svg>
+    <p class="tp-sonuc"><em>71 kurum</em>, 6 kıta, tek beyin tümörü modeli. Hiçbir görüntü hastaneden çıkmadı.</p>
+    <p class="tp-tek">Buna federe öğrenme denir. Mahremiyeti artırır, tek başına garanti etmez.</p>
+  </section>
+
+  <section class="tp-p" data-p>
+    <header><b>9</b><h3>{basliklar[8]}</h3></header>
+    <p class="tp-tek">Raporunuzu düşünün. Gönlünüz rahatsa işaretleyin.</p>
+    <div class="tp-belge">
+      {belge.map((b) => <label><input type="checkbox" data-onay /><span>{b}</span></label>)}
+      <p class="tp-muhur" data-muhur aria-live="polite"></p>
+    </div>
+  </section>
+
+  <section class="tp-p" data-p>
+    <header><b>10</b><h3>{basliklar[9]}</h3></header>
+    <p class="tp-tek">On dört hafta, altı durak.</p>
+    <ol class="tp-hat donem">
+      {donem.map(([e, h, a, d]) => <li><i>{e}</i><div><small>Hafta {h}</small><strong>{a}</strong><span>{d}</span></div></li>)}
+    </ol>
+  </section>
+
+  <section class="tp-p" data-p>
+    <header><b>11</b><h3>{basliklar[10]}</h3></header>
+    <p class="tp-tek">Tek teslim kaldı: LaTeX raporunuzun PDF'si, Turnitin'e.</p>
+    <div class="tp-takvim">
+      <div><small>Açılış</small><strong>28</strong><span>Aralık 2026<br/>Pazartesi</span></div>
+      <hr/>
+      <div class="son"><small>Son gün</small><strong>8</strong><span>Ocak 2027<br/>Cuma</span></div>
+    </div>
+    <ol class="tp-hat">
+      {[['📄', 'PDF alın', 'Overleaf'], ['🔑', 'Sınıfa katılın', 'Kayıt anahtarı'], ['⬆️', 'Yükleyin', 'Tek dosya'], ['✅', 'Onayı görün', 'Yeşil mesaj']].map(([e, a, d]) => <li><i>{e}</i><div><strong>{a}</strong><span>{d}</span></div></li>)}
+    </ol>
+    <p class="tp-soru"><a href={href('/rehber/turnitin')}>Adım adım Turnitin rehberi →</a></p>
+  </section>
+
+  <nav class="tp-nav" aria-label="Pano gezinme">
+    <button type="button" data-geri aria-label="Önceki pano">←</button>
+    <span data-sayac></span>
+    <button type="button" data-ileri aria-label="Sonraki pano">→</button>
+    <button type="button" data-kapat>Kapat</button>
+  </nav>
+</div>
+
+<style is:global>
+  .tp { --t: #ea580c; font-size: 1rem; }
+  .tp button { font-family: inherit; cursor: pointer; }
+  .tp i { font-style: normal; }
+  .tp p, .tp h3, .tp ol, .tp dl, .tp dd { margin: 0; padding: 0; }
+  .tp ol { list-style: none; }
+  .tp ol > li { margin: 0; }
+  .tp-ust { display: flex; flex-wrap: wrap; align-items: center; gap: .6em 1em; margin-bottom: 1.2em; color: var(--color-ink-3); font-size: .9em; }
+  .tp-ac { background: var(--color-accent); color: #fff; border: 0; border-radius: .6em; padding: .7em 1.2em; font-weight: 600; font-size: 1em; }
+  html[data-theme='dark'] .tp-ac { color: #04201d; }
+  .tp-p { border: 1px solid var(--color-line); border-radius: 1.25em; background: var(--color-paper); padding: 1.4em 1.2em; margin-bottom: 1.4em; }
+  .tp-p > * + * { margin-top: 1.1em !important; }
+  .tp-p header { display: flex; align-items: center; gap: .7em; }
+  .tp-p header b { display: grid; place-items: center; flex: none; width: 2em; height: 2em; border-radius: .6em; background: var(--color-brand); color: #fff; font-family: var(--font-mono); }
+  .tp-p header h3 { font-size: 1.45em; line-height: 1.2; }
+  .tp .tp-tek { color: var(--color-ink-2); font-size: 1.08em; line-height: 1.5; }
+  .tp strong { display: block; line-height: 1.25; }
+  .tp small { font-family: var(--font-mono); font-size: .72em; color: var(--color-ink-3); }
+  .tp-hat { display: grid; gap: 0; }
+  .tp-hat li { display: flex; align-items: center; gap: 1em; position: relative; padding: .45em 0; }
+  .tp-hat li:not(:last-child)::after { content: ''; position: absolute; left: 1.55em; top: 50%; height: 100%; width: 3px; background: var(--color-accent); }
+  .tp-hat i { position: relative; z-index: 1; display: grid; place-items: center; flex: none; width: 2.1em; height: 2.1em; font-size: 1.55em; border-radius: 50%; background: var(--color-accent-soft); border: 3px solid var(--color-accent); }
+  .tp-hat span, .tp-kutu span { color: var(--color-ink-2); font-size: .95em; line-height: 1.4; display: block; }
+  .tp .tp-don { text-align: center; color: var(--t); font-weight: 600; }
+  .tp-iki, .tp-uc { display: grid; gap: .9em; }
+  .tp-kutu { border: 2px solid var(--color-line-2); border-radius: 1em; padding: 1.1em; text-align: center; display: grid; gap: .45em; align-content: start; }
+  .tp-kutu > i { font-size: 2.6em; line-height: 1.1; }
+  .tp-kutu strong { font-size: 1.12em; }
+  .tp-kutu.iyi { border-color: var(--color-accent); } .tp-kutu.kotu { border-color: var(--t); }
+  .tp-yuz { display: grid; grid-template-columns: repeat(20, 1fr); gap: 3px; max-width: 34em; margin-inline: auto; }
+  .tp-yuz u { aspect-ratio: 1; border-radius: 25%; background: var(--color-accent); opacity: .45; }
+  .tp-yuz u.kir { background: var(--t); opacity: 1; }
+  .tp .tp-sonuc { text-align: center; font-size: 1.12em; color: var(--color-ink); }
+  .tp-sonuc em { font-style: normal; font-weight: 700; color: var(--t); font-size: 1.25em; }
+  .tp .tp-soru { text-align: center; font-weight: 600; font-size: 1.12em; color: var(--color-brand); background: var(--color-brand-soft); border-radius: .8em; padding: .75em; }
+  .tp-merdiven { display: grid; gap: .5em; }
+  .tp-merdiven li { margin-left: calc(var(--i) * 5%) !important; background: color-mix(in srgb, var(--color-accent) calc(12% + var(--i) * 9%), var(--color-paper)); border-radius: .8em; padding: .7em .9em; display: grid; grid-template-columns: auto 1fr; column-gap: .8em; }
+  .tp-merdiven i { grid-row: 1 / 4; font-size: 1.8em; align-self: center; }
+  .tp-merdiven span { font-size: .92em; color: var(--color-ink-2); line-height: 1.35; }
+  .tp-merdiven small { color: var(--color-ink-2); }
+  .tp-egri { width: 100%; height: auto; display: block; }
+  .tp-egri .e1 { fill: var(--color-brand); fill-opacity: .25; stroke: var(--color-brand); stroke-width: 3; }
+  .tp-egri .e2 { fill: var(--t); fill-opacity: .25; stroke: var(--t); stroke-width: 3; }
+  .tp-egri line { stroke: var(--color-line-2); } .tp-egri text { fill: var(--color-ink-3); font-size: 17px; }
+  .tp .tp-lejant { display: flex; justify-content: center; flex-wrap: wrap; gap: .3em 1.4em; font-size: .92em; font-weight: 600; margin-top: .3em !important; }
+  .tp-lejant .l1 { color: var(--color-brand); } .tp-lejant .l2 { color: var(--t); }
+  .tp-surgu span { display: block; margin-bottom: .4em; } .tp-surgu input { width: 100%; height: 2em; accent-color: var(--t); }
+  .tp-isik { display: flex; align-items: center; gap: 1em; border-radius: 1em; padding: .9em 1.1em; border: 2px solid var(--r); min-height: 5em; }
+  .tp-isik i { flex: none; width: 2.6em; height: 2.6em; border-radius: 50%; background: var(--r); box-shadow: 0 0 1.2em var(--r); }
+  .tp-isik strong { font-size: 1.12em; } .tp-isik span { color: var(--color-ink-2); font-size: .92em; }
+  .tp-cubuk { display: grid; gap: .35em; margin: .4em 0; }
+  .tp-cubuk span { width: var(--w); background: var(--color-line-2); color: var(--color-ink); text-align: left; padding: .35em .6em; border-radius: .4em; font-weight: 600; }
+  .tp-cubuk .t { background: var(--t); color: #fff; }
+  .tp-zincir { display: grid; gap: .3em; margin: .4em 0; }
+  .tp-zincir b { background: var(--color-paper-2); border-radius: .4em; padding: .3em; font-weight: 600; font-size: .92em; }
+  .tp-zincir .s { background: var(--t); color: #fff; }
+  .tp-kart { border: 2px solid var(--color-ink-3); border-radius: 1em; overflow: hidden; }
+  .tp .tp-kart-ad { background: var(--color-brand); color: #fff; padding: .7em 1em; font-weight: 700; font-size: 1.1em; }
+  .tp-kart-ad small { color: inherit; opacity: .8; margin-left: .5em; }
+  .tp-kart dl { display: grid; }
+  .tp-kart dl div { padding: .7em 1em; border-top: 1px solid var(--color-line); }
+  .tp-kart dt { font-weight: 700; } .tp-kart dd { color: var(--color-ink-2); }
+  .tp-fed { width: 100%; height: auto; display: block; }
+  .tp-fed .yol { fill: none; stroke: var(--color-line-2); stroke-width: 4; stroke-dasharray: 8 8; }
+  .tp-fed .mrk { fill: var(--color-brand); } .tp-fed .gez { fill: var(--t); }
+  .tp-fed rect { fill: var(--color-accent-soft); stroke: var(--color-accent); stroke-width: 3; }
+  .tp-fed text { text-anchor: middle; fill: var(--color-ink); font-size: 18px; font-weight: 600; } .tp-fed .b { fill: #fff; font-size: 16px; } .tp-fed .k { font-size: 17px; font-weight: 500; }
+  .tp-belge { display: grid; gap: .55em; }
+  .tp-belge label { display: flex; align-items: center; gap: .8em; border: 2px solid var(--color-line-2); border-radius: .8em; padding: .7em .9em; cursor: pointer; line-height: 1.35; }
+  .tp-belge label:has(:checked) { border-color: var(--color-accent); background: var(--color-accent-soft); }
+  .tp-belge input { flex: none; width: 1.4em; height: 1.4em; accent-color: var(--color-accent); }
+  .tp .tp-muhur { text-align: center; font-weight: 700; font-size: 1.15em; padding: .6em; color: var(--color-ink-3); }
+  .tp .tp-muhur.tamam { color: var(--color-accent); border: 4px double var(--color-accent); border-radius: .6em; transform: rotate(-2deg); font-size: 1.6em; justify-self: center; padding: .4em 1em; margin-top: .4em; }
+  .tp-takvim { display: flex; align-items: center; justify-content: center; }
+  .tp-takvim div { border: 3px solid var(--color-accent); border-radius: 1em; padding: .8em 1em; text-align: center; min-width: 7.6em; }
+  .tp-takvim .son { border-color: var(--t); }
+  .tp-takvim strong { font-size: 3em; line-height: 1.1; } .tp-takvim span { font-size: .9em; color: var(--color-ink-2); display: block; line-height: 1.4; }
+  .tp-takvim hr { flex: 1; max-width: 8em; margin: 0; border: 0; height: 4px; background: linear-gradient(90deg, var(--color-accent), var(--t)); }
+  .tp-nav { display: none; }
+
+  @media (min-width: 700px) {
+    .tp-uc { grid-template-columns: repeat(3, 1fr); } .tp-iki { grid-template-columns: 1fr 1fr; }
+    .tp-kart dl { grid-template-columns: 1fr 1fr; }
+    .tp-hat { grid-auto-flow: column; grid-auto-columns: 1fr; }
+    .tp-hat li { flex-direction: column; text-align: center; gap: .5em; padding: 0 .3em; }
+    .tp-hat li:not(:last-child)::after { left: 50%; top: 1.6em; width: 100%; height: 3px; }
+  }
+
+  /* Sınıf kipi */
+  .tp.sinif { position: fixed; inset: 0; margin: 0 !important; z-index: 9999; background: var(--color-paper); overflow: auto; font-size: clamp(1rem, min(1.75vw, 2.9vh), 2rem); padding: 1.2em 4vw 4.5em; display: flex; }
+  .tp.sinif .tp-ust, .tp.sinif .tp-p { display: none; }
+  .tp.sinif .tp-p.aktif { display: block; border: 0; margin: auto; padding: 0; width: 100%; max-width: 52em; }
+  .tp.sinif .tp-egri, .tp.sinif .tp-fed { max-height: 42vh; }
+  .tp.sinif .tp-nav { display: flex; align-items: center; justify-content: center; gap: .8em; position: fixed; inset: auto 0 0 0; padding: .6em; background: var(--color-paper-2); font-size: 1rem; }
+  .tp-nav button { border: 1px solid var(--color-line-2); background: var(--color-paper); color: var(--color-ink); border-radius: .5em; padding: .5em 1.1em; font-size: 1em; }
+  .tp-nav span { font-family: var(--font-mono); min-width: 4em; text-align: center; }
+  html:has(.tp.sinif) { overflow: hidden; }
+  @media (prefers-reduced-motion: reduce) { .tp-fed .gez { display: none; } }
+</style>
+
+<script>
+  const kok = document.getElementById('tp');
+  if (kok) {
+    const $ = <T extends Element = HTMLElement>(s: string) => kok.querySelector<T>(s)!;
+    const panolar = Array.from(kok.querySelectorAll<HTMLElement>('[data-p]'));
+    let i = 0;
+    const acik = () => kok.classList.contains('sinif');
+    const git = (n: number) => {
+      i = Math.max(0, Math.min(panolar.length - 1, n));
+      panolar.forEach((p, k) => p.classList.toggle('aktif', k === i));
+      $('[data-sayac]').textContent = `${i + 1} / ${panolar.length}`;
+      sigdir();
+      kok.scrollTop = 0;
+    };
+    // Pano ekrana sığana kadar yazıyı küçültür; telefonda 15 pikselin altına inmez, kaydırılır.
+    const sigdir = () => {
+      kok.style.fontSize = '';
+      if (!acik()) return;
+      let b = parseFloat(getComputedStyle(kok).fontSize);
+      while (kok.scrollHeight > kok.clientHeight + 1 && b > 15) kok.style.fontSize = `${(b -= 0.5)}px`;
+    };
+    window.addEventListener('resize', () => acik() && sigdir());
+    const kapat = () => {
+      if (!acik()) return;
+      kok.classList.remove('sinif'); sigdir();
+      if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+      panolar[i].scrollIntoView({ block: 'center' });
+    };
+    $('[data-ac]').addEventListener('click', () => {
+      kok.classList.add('sinif'); git(0);
+      document.documentElement.requestFullscreen?.().catch(() => {});
+    });
+    $('[data-ileri]').addEventListener('click', () => git(i + 1));
+    $('[data-geri]').addEventListener('click', () => git(i - 1));
+    $('[data-kapat]').addEventListener('click', kapat);
+    document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) kapat(); });
+    document.addEventListener('keydown', (e) => {
+      if (!acik()) return;
+      if (e.key === 'Escape') return kapat();
+      const hedef = e.target as HTMLElement;
+      if (hedef.matches('input[type=range]') && e.key.startsWith('Arrow')) return;
+      if (hedef.matches('button, input, a') && e.key === ' ') return;
+      if (['ArrowRight', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); git(i + 1); }
+      if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); git(i - 1); }
+    });
+
+    // Kayma: eğitim N(55, 12), yeni gelenler N(m, 12). PSI, eğitimin onda birlik dilimleri üzerinden.
+    const S = 12, M = 55;
+    const Z = [-1.2816, -0.8416, -0.5244, -0.2533, 0, 0.2533, 0.5244, 0.8416, 1.2816];
+    const F = (z: number) => { // normal birikimli dağılım (Abramowitz-Stegun 26.2.17)
+      const t = 1 / (1 + 0.2316419 * Math.abs(z));
+      const k = Math.exp(-z * z / 2) / Math.sqrt(2 * Math.PI) * t * (0.31938153 + t * (-0.356563782 + t * (1.781477937 + t * (-1.821255978 + t * 1.330274429))));
+      return z >= 0 ? 1 - k : k;
+    };
+    const egri = (m: number) => {
+      let d = 'M20 190';
+      for (let y = 10; y <= 110; y += 2) d += ` L${(20 + (y - 10) * 5.6).toFixed(1)} ${(190 - 165 * Math.exp(-((y - m) ** 2) / (2 * S * S))).toFixed(1)}`;
+      return d + ' L580 190 Z';
+    };
+    const psi = (m: number) => {
+      const b = [0, ...Z.map((z) => F(z - (m - M) / S)), 1];
+      let t = 0;
+      for (let k = 0; k < 10; k++) { const a = b[k + 1] - b[k]; t += (a - 0.1) * Math.log(a / 0.1); }
+      return t;
+    };
+    const surgu = $<HTMLInputElement>('[data-surgu]');
+    const ciz = () => {
+      const m = Number(surgu.value), p = psi(m);
+      $('[data-e2]').setAttribute('d', egri(m));
+      $('[data-yas]').textContent = String(m);
+      const [renk, hal] = p < 0.1 ? ['#16a34a', 'Sakin. Devam edin.'] : p < 0.25 ? ['#eab308', 'Dikkat. Yakından izleyin.'] : ['#dc2626', 'Alarm. Modeli yeniden sınayın.'];
+      $('[data-isik]').style.setProperty('--r', renk);
+      $('[data-hal]').textContent = hal;
+      $('[data-psi]').textContent = `Kayma puanı (PSI): ${p.toFixed(2).replace('.', ',')} · Sarı 0,10, kırmızı 0,25`;
+    };
+    $('[data-e1]').setAttribute('d', egri(M));
+    surgu.addEventListener('input', ciz); ciz();
+
+    const onaylar = Array.from(kok.querySelectorAll<HTMLInputElement>('[data-onay]'));
+    const muhur = () => {
+      const n = onaylar.filter((o) => o.checked).length, el = $('[data-muhur]');
+      const tamam = n === onaylar.length;
+      el.classList.toggle('tamam', tamam);
+      el.textContent = tamam ? 'TABURCU' : `${n} / ${onaylar.length}`;
+    };
+    onaylar.forEach((o) => o.addEventListener('change', () => { muhur(); if (acik()) sigdir(); })); muhur();
+  }
+</script>

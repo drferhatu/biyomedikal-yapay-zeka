@@ -1,0 +1,82 @@
+---
+week: 14
+title: "Taburcu Günü: Model Hastaneden Çıkıyor"
+topic: "Güvenilir ve klinik uygulamaya hazır yapay zeka: dış doğrulama, dağıtım kayması, model kartları/MLOps ve mahremiyet-koruyucu öğrenme (federated learning)"
+description: "Son ders, az söz, çok resim. On bir panoda bir modelin laboratuvardan gerçek hayata yolculuğu: Yabancı hastayla sınanması, dünyanın değişmesi, modelin kimlik kartı ve gezen model. Sonunda dönemin haritası ve rapor teslimi."
+module: m5
+exam: false
+status: hazir
+changeNote: ""
+tags:
+  - "dış doğrulama"
+  - "dağıtım kayması"
+  - "PSI"
+  - "model kartı"
+  - "MLOps"
+  - "federe öğrenme"
+  - "TRIPOD+AI"
+objectives:
+  - "Bir modelin laboratuvardan kullanıma giden beş durağını sayar."
+  - "Üç kayma türünü günlük birer örnekle ayırır."
+  - "Kendi modeli için altı satırlık bir model kartı doldurur."
+methods:
+  - "Dış doğrulama"
+  - "Kayma izleme (PSI)"
+  - "Model kartı"
+  - "Federe öğrenme"
+tools: []
+datasets:
+  - name: "Kendi proje raporunuz"
+    note: "Taburcu belgesini onun için dolduracaksınız."
+resources:
+  - title: "Beede E ve ark. A Human-Centered Evaluation of a Deep Learning System Deployed in Clinics for the Detection of Diabetic Retinopathy. CHI 2020."
+    url: "https://doi.org/10.1145/3313831.3376718"
+    kind: makale
+    note: "Tayland klinikleri, 2. pano."
+  - title: "Lazer D ve ark. The Parable of Google Flu: Traps in Big Data Analysis. Science 2014."
+    url: "https://doi.org/10.1126/science.1248506"
+    kind: makale
+    note: "Grip tahmini, 6. pano."
+  - title: "Mitchell M ve ark. Model Cards for Model Reporting. FAT* 2019."
+    url: "https://arxiv.org/abs/1810.03993"
+    kind: makale
+    note: "Model kartı, 7. pano."
+  - title: "Pati S ve ark. Federated learning enables big data for rare cancer boundary detection. Nature Communications 2022."
+    url: "https://doi.org/10.1038/s41467-022-33407-5"
+    kind: makale
+    note: "71 kurumlu beyin tümörü çalışması, 8. pano."
+  - title: "Collins GS ve ark. TRIPOD+AI statement. BMJ 2024."
+    url: "https://www.bmj.com/content/385/bmj-2023-078378"
+    kind: dokuman
+    note: "Raporunuzun şablonu bu standarttan uyarlandı."
+---
+
+import TaburcuPanolari from '@/components/TaburcuPanolari.astro';
+
+## Ön Okuma ve Hazırlık
+
+Hazırlık yok. Raporunuzun son hâli aklınızda olsun, yeter.
+
+## Panolar
+
+<TaburcuPanolari />
+
+## Temel Kavramlar
+
+- **Dış doğrulama:** Modeli hiç tanımadığı bir hastanenin verisinde sınamak.
+- **Kayma:** Model aynı kalırken dünyanın değişmesi.
+- **PSI:** İki dağılımın ne kadar ayrıldığını tek sayıyla söyleyen kayma puanı.
+- **Model kartı:** Modelin prospektüsü.
+- **Federe öğrenme:** Verinin yerinde kaldığı, modelin gezdiği eğitim.
+- **MLOps:** Modeli kurmak, sürümlemek, izlemek ve yenilemek için kurulan düzen.
+
+## Tartışma Soruları
+
+1. Bir hastane müdürüsünüz. Size model satmaya gelen şirkete ilk sorunuz ne olur?
+2. Kayma alarmı çaldı. Modeli hemen kapatır mısınız?
+
+## Haftanın Özeti
+
+İyi model, laboratuvarda parlayan değil, yabancı hastada da ayakta kalan ve bozulduğunda haber verendir.
+
+Ders burada bitiyor; 30 Aralık'ta ders yok. Kalan tek iş raporunuzun PDF'sini 28 Aralık ile 8 Ocak arasında Turnitin'e yüklemek: [Adım adım rehber](/rehber/turnitin). Dönem boyunca emeğiniz için teşekkürler.

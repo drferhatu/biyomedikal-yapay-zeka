@@ -1,4 +1,4 @@
-"""Final etkinliği afişi: final/afis.svg, final/afis.png ve public/final-afis.png üretir.
+"""Final etkinliği afişi: final/afis.svg ve final/afis.png üretir (etkinlik iptal edildi, siteye konmaz).
 
 Kullanım: /opt/miniconda3/envs/ferhat_ml/bin/python scripts/make_final_afis.py
 PNG için rsvg-convert gerekir (brew install librsvg).
@@ -77,7 +77,4 @@ out = Path(__file__).resolve().parent.parent / "final"
 out.mkdir(exist_ok=True)
 (out / "afis.svg").write_text(svg, encoding="utf-8")
 subprocess.run(["rsvg-convert", "-w", "2400", str(out / "afis.svg"), "-o", str(out / "afis.png")], check=True)
-# Sitede duyuruda kullanılan kopya (daha küçük)
-site = out.parent / "public" / "final-afis.png"
-subprocess.run(["rsvg-convert", "-w", "1600", str(out / "afis.svg"), "-o", str(site)], check=True)
-print("yazıldı:", out / "afis.svg", out / "afis.png", site)
+print("yazıldı:", out / "afis.svg", out / "afis.png")

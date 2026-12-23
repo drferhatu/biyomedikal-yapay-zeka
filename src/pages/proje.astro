@@ -4,6 +4,7 @@ import SectionHeading from '@/components/SectionHeading.astro';
 import Toc from '@/components/Toc.astro';
 import { href, course } from '@/lib/site';
 import projectsData from '@content/data/projects.json';
+import turnitin from '@content/data/turnitin.json';
 
 const { salt, iter, projects } = projectsData;
 const timeline = [
@@ -11,8 +12,7 @@ const timeline = [
   { when: '4 Kasım (Hafta 7)', what: 'Teslim 1 · Depo bağlantısı: README taslağı, data/README.md (indirme talimatı), veriyi yükleyip tanıyan ilk defter.' },
   { when: '18 Kasım (Hafta 9)', what: 'Ara sunum · vize notu: 10 dakika sunum, 5 dakika soru. Klinik soru, veri kararları, doğrulama tasarımı ve temel modelin eğrileri. Slaytlar bir gün önce depoda olmalı.' },
   { when: '2 Aralık (Hafta 11)', what: 'Teslim 2 · Ara rapor: keşifçi analiz, ön işleme kararları, temel model ve klinik metrikler (rapor/main.pdf taslağı).' },
-  { when: '28 Aralık Pazartesi', what: 'Teslim 3 · Son rapor (PDF) ve tamamlanmış depo; gün sonuna kadar.' },
-  { when: '30 Aralık', what: 'Final etkinliği · Sınıfta, yüz yüze. Klasik sunum yok; kişi başı 25 dakikalık beş aşamalı savunma. Ayrıntılar duyurularda.' },
+  { when: '28 Aralık 2026 – 8 Ocak 2027', what: 'Teslim 3 · Son raporun PDF\'si, Turnitin\'deki ders sınıfına yüklenir.' },
 ];
 const rubric = [
   ['Klinik soru ve veri anlayışı', 15, 'Soru net mi, etiket nasıl tanımlanmış, veri türünün tuzakları fark edilmiş mi?'],
@@ -84,6 +84,14 @@ const toc = [
           <button type="submit" class="btn-accent justify-center">Projemi göster</button>
         </form>
         <p id="bul-sonuc" class="mt-3 min-h-5 text-sm text-paper/75" aria-live="polite"></p>
+        <div id="turnitin-kutu" class="mt-4 hidden rounded-xl border border-accent bg-paper/5 p-4" data-kayitlar={JSON.stringify(turnitin.kayitlar)}>
+          <p class="eyebrow !text-paper/60">Turnitin kayıt anahtarı</p>
+          <div class="mt-2 flex flex-wrap items-center gap-3">
+            <code id="turnitin-anahtar" class="font-mono text-lg font-semibold tracking-wide text-paper"></code>
+            <button type="button" id="turnitin-kopya" class="btn-accent !px-3 !py-1.5">Kopyala</button>
+          </div>
+          <p class="mt-2 text-sm text-paper/75">Rapor teslimi 28 Aralık – 8 Ocak. Anahtarın süresi sınırlı, kaydınızı şimdiden yapın: <a class="underline underline-offset-4" href={href('/rehber/turnitin')}>Nasıl?</a></p>
+        </div>
       </section>
 
       <!-- PROJELER -->
@@ -126,7 +134,7 @@ const toc = [
       <!-- TESLİMLER -->
       <section id="teslimler" class="scroll-mt-28">
         <h2 class="display text-2xl md:text-3xl">Teslimler ve takvim</h2>
-        <p class="mt-2 text-ink-2">Üç teslim var; hepsi GitHub deposu üzerinden. Her teslimde depo bağlantısını e-posta ile gönderin; depo herkese açık ya da öğretim üyesine erişim verilmiş özel olabilir.</p>
+        <p class="mt-2 text-ink-2">Üç teslim var. İlk ikisi GitHub deposu üzerinden, depo bağlantısı e-posta ile gönderilerek yapılır; depo herkese açık ya da öğretim üyesine erişim verilmiş özel olabilir. Son rapor ise yalnızca Turnitin'e yüklenir: <a class="link font-medium text-ink" href={href('/rehber/turnitin')}>Adım adım Turnitin rehberi</a>.</p>
         <ol class="mt-6 space-y-3">
           {timeline.map((t, i) => (
             <li class="flex gap-4 rounded-xl border border-line bg-white p-4">
@@ -209,7 +217,7 @@ const toc = [
       <!-- DEĞERLENDİRME -->
       <section id="degerlendirme" class="scroll-mt-28 prose-lesson">
         <h2 class="!mt-0 !border-0 !pt-0">Değerlendirme</h2>
-        <p>Vize notu (dönem notunun %50'si) yukarıdaki <a href="#ara-sunum">ara sunum</a> üzerinden verilir; kalan %50 genel sınavdır. Aşağıdaki tablo, 28 Aralık'ta teslim edilecek son rapor ve tamamlanmış depo için ölçütlerdir; son teslimin nota nasıl yansıyacağı derste duyurulur. Ağırlıklar dersin vurgusunu yansıtır: En çok puan doğrulama tasarımına ve klinik değerlendirmeye gider, en az puan sunuma.</p>
+        <p>Vize notu (dönem notunun %50'si) yukarıdaki <a href="#ara-sunum">ara sunum</a> üzerinden verilir; kalan %50 genel sınavdır. Aşağıdaki tablo, son rapor ve depo için ölçütlerdir; son teslimin nota nasıl yansıyacağı derste duyurulur. Ağırlıklar dersin vurgusunu yansıtır: En çok puan doğrulama tasarımına ve klinik değerlendirmeye gider, en az puan sunuma.</p>
         <table>
           <thead><tr><th>Ölçüt</th><th>Puan</th><th>Neye bakılır</th></tr></thead>
           <tbody>{rubric.map(([k, p, d]) => <tr><td class="font-medium text-ink">{k}</td><td class="font-mono">{p}</td><td>{d}</td></tr>)}</tbody>
@@ -239,7 +247,22 @@ const toc = [
       const tpl = document.getElementById('kart-sablon');
       const cards = Array.from(document.querySelectorAll('.proje-kart'));
       const b64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
-      const reset = () => { cards.forEach((c) => { c.classList.add('hidden'); c.innerHTML = ''; }); bos.classList.remove('hidden'); };
+      const tKutu = document.getElementById('turnitin-kutu');
+      const tAnahtar = document.getElementById('turnitin-anahtar');
+      const tKopya = document.getElementById('turnitin-kopya');
+      const tKayitlar = JSON.parse(tKutu.dataset.kayitlar).map((k) => ({ dataset: k }));
+      tKopya.addEventListener('click', async () => {
+        try { await navigator.clipboard.writeText(tAnahtar.textContent); tKopya.textContent = 'Kopyalandı'; }
+        catch { tKopya.textContent = 'Elle seçip kopyalayın'; }
+        setTimeout(() => { tKopya.textContent = 'Kopyala'; }, 2000);
+      });
+      async function turnitinGoster(key) {
+        for (const k of tKayitlar) {
+          const t = await tryOpen(key, k);
+          if (t) { tAnahtar.textContent = t.anahtar; tKutu.classList.remove('hidden'); return; }
+        }
+      }
+      const reset = () => { tKutu.classList.add('hidden'); tAnahtar.textContent = ''; cards.forEach((c) => { c.classList.add('hidden'); c.innerHTML = ''; }); bos.classList.remove('hidden'); };
 
       async function deriveKey(no) {
         const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(no), 'PBKDF2', false, ['deriveKey']);
@@ -278,8 +301,8 @@ const toc = [
           const p = await tryOpen(key, card);
           if (p) {
             render(card, p); bos.classList.add('hidden');
+            await turnitinGoster(key);
             out.textContent = `Projeniz: ${p.code}. Kartınız aşağıda açıldı.`;
-            card.scrollIntoView({ behavior: 'smooth', block: 'start' });
             return;
           }
         }
